@@ -14,6 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet" />
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&display=block" rel="stylesheet" />
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.9.1/fonts/remixicon.css" rel="stylesheet" />
 <style id="main-styles">
     body.tournament-themed {
         &::after {
@@ -1433,42 +1434,77 @@
 </div>
 <div id="alert"></div>
 <div id="panel" class="panel">
-    <div id="start-panel" style="width: 252px; margin: 8px -4px 0; display: _none">
+    <div id="start-panel" style="width: 240px; margin: 8px -4px; display: _none">
         <div style="display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center">
             <h1 id="start-panel-heading" style="font-size: 20px; font-weight: 600; margin-block: 0"><span class="glow-green">e4! Wordle</span></h1>
             <h2 style="font-size: 14px; font-weight: normal; margin-block: 0; color: var(--panel-foreground-color)"><i id="start-panel-description">Compete against other avid Wordlers in rotating challenges</i></h2>
-            <div></div>
-            <input id="nickname-input" style="width: 100%; font-size: 16px; padding: 8px" maxlength="18" placeholder="Nickname" />
-            <div style="display: flex; gap: 12px; width: 100%">
-                <button id="play-button" class="key green" style="min-height: 40px; font-size: 16px; font-weight: 600" disabled>Loading...</button>
-                <button class="key" id="copy-room-link-button" style="display: none; font-weight: normal; font-size: 14px">Copy room link</button>
-            </div>
-            <div id="start-panel-extra-options" style="width: 100%">
-                <div style="display: flex; gap: 12px; width: 100%">
-                    <button id="private-room-button" class="key" style="font-weight: normal; font-size: 14px; padding: 4px">
-                        <div style="display: flex; flex-direction: column; gap: 2px">
-                            <b style="font-size: 13px">Invite</b>
-                            <div style="font-size: 10px">Create private room</div>
-                        </div>
-                    </button>
-                    <button id="start-panel-global-leaderboard-button" class="key" style="font-weight: normal; font-size: 14px; padding: 4px">
-                        <div style="display: flex; flex-direction: column; gap: 2px">
-                            <b style="font-size: 13px">Leaderboard</b>
-                            <div style="font-size: 10px">Top players & records</div>
-                        </div>
-                    </button>
+            <div style="width: 100%; height: 44px; display: flex; justify-content: center; align-items: center">
+                <div id="nickname-selection" style="width: 100%">
+                    <div style="width: 100%; display: flex; gap: 6px">
+                        <input id="nickname-input" style="width: 100%; font-size: 16px; padding: 8px; align-self: end" maxlength="18" placeholder="Nickname" />
+                        <button id="nickname-random-button" title="Random nickname" style="font-size: 1.13em; padding: 8px">
+                            <i class="ri-dice-line"></i>
+                        </button>
+                    </div>
+                </div>
+                <div id="nickname-display" style="display: none; margin-block: 4px; max-width: 100%">
+                    <div style="display: flex; align-items: center; gap: 8px; color: var(--panel-foreground-color)">
+                        <span class="no-wrap">–</span>
+                        <button id="nickname-swap-button" title="Switch user" style="zoom: 0.833"><span class="material-symbols-outlined">sync_alt</span></button>
+                    </div>
                 </div>
             </div>
-            <div id="start-panel-bottom-label" style="display: none; font-size: 12px; color: var(--panel-foreground-color)">
-                <!-- You are in <b>3<sup>rd</sup></b> place on daily leaderboard -->
-                <b>–</b> players competed today
+            <div style="display: flex; gap: 12px; width: 100%; min-height: 40px">
+                <button id="play-button" class="key green" style="font-size: 16px; font-weight: 600; padding: 4px" disabled>Loading...</button>
+                <button class="key" id="copy-room-link-button" style="display: none; font-weight: normal; font-size: 14px; padding: 4px">Copy room link</button>
             </div>
-            <div id="start-panel-next-tournament-section" style="width: 100%; color: var(--panel-foreground-color)">
-                <div style="display: flex; flex-direction: column; gap: 4px">
-                    <div class="divider"></div>
-                    <b id="start-panel-next-tournament-title" style="margin-block: 8px; font-size: 13px"><span>Next</span> Weekly Tournament</b>
-                    <div id="start-panel-next-tournament-date">--</div>
-                    <div id="start-panel-next-tournament-in" style="font-size: 11px">&nbsp;</div>
+            <div id="start-panel-extra-options" style="width: 100%">
+                <div style="display: flex; flex-direction: column; gap: 12px">
+                    <div style="display: flex; gap: 12px; width: 100%">
+                        <button id="private-room-button" class="key" style="font-weight: normal; font-size: 14px; padding: 4px">
+                            <div style="display: flex; flex-direction: column; gap: 2px">
+                                <b style="font-size: 12px">Invite</b>
+                                <div style="font-size: 10px">Create private room</div>
+                            </div>
+                        </button>
+                        <button id="private-room-button" class="key" style="font-weight: normal; font-size: 14px; padding: 4px">
+                            <div style="display: flex; flex-direction: column; gap: 2px">
+                                <b style="font-size: 12px">Leaderboard</b>
+                                <div style="font-size: 10px">Daily ranking: #4</div>
+                            </div>
+                        </button>
+                    </div>
+                    <div style="display: flex; gap: 12px; width: 100%">
+                        <button id="start-panel-global-leaderboard-button" class="key" style="font-weight: normal; font-size: 14px; padding: 4px">
+                            <div style="display: flex; flex-direction: column; gap: 2px">
+                                <b style="font-size: 12px">Tournaments</b>
+                                <div style="font-size: 10px; display: flex; align-items: center; justify-content: center; gap: 2px">
+                                    <span class="material-symbols-outlined" style="font-size: 1.19em; margin-inline-start: -2px">category</span>
+                                    Sat 10:30pm
+                                </div>
+                            </div>
+                        </button>
+                        <button id="start-panel-global-leaderboard-button" class="key" style="font-weight: normal; font-size: 14px; padding: 4px">
+                            <div style="display: flex; flex-direction: column; gap: 2px">
+                                <b style="font-size: 12px">Achievements</b>
+                                <div style="font-size: 10px">0/45 collected</div>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div id="start-panel-bottom-label" style="display: none; font-size: 12px; color: var(--panel-foreground-color); margin-bottom: -8px">
+                <!-- You are in <b>3<sup>rd</sup></b> place on daily leaderboard -->
+                <b>3</b> players online
+            </div>
+            <div style="display: none">
+                <div id="start-panel-next-tournament-section" style="width: 100%; color: var(--panel-foreground-color); display: none">
+                    <div style="display: flex; flex-direction: column; gap: 4px">
+                        <div class="divider"></div>
+                        <b id="start-panel-next-tournament-title" style="margin-block: 8px; font-size: 13px"><span>Next</span> Weekly Tournament</b>
+                        <div id="start-panel-next-tournament-date">--</div>
+                        <div id="start-panel-next-tournament-in" style="font-size: 11px">&nbsp;</div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -1478,7 +1514,7 @@
             <h3 style="font-weight: normal; margin-block: 0.5em">Customize Challenge to Play</h3>
             <div style="display: flex; gap: 24px">
                 <div style="display: flex; flex-direction: column; align-items: center">
-                    <div style="margin-bottom: 8px">Mode</div>
+                    <div style="margin-bottom: 8px; font-size: 12px">Mode</div>
                     <div style="display: flex">
                         <button class="letter key mode-button judged nonempty green" id="customization-panel-mode-button-factory">
                             <div>
@@ -1529,11 +1565,11 @@
                     </div>
                 </div>
                 <div style="display: flex; flex-direction: column; width: 96px">
-                    <div style="margin: 0 0 16px">Opener</div>
+                    <div style="margin: 0 0 16px; font-size: 12px">Specify Opener</div>
                     <div class="key opener-button" id="customization-panel-opener-button-never">Never</div>
                     <div class="key opener-button green" id="customization-panel-opener-button-sometimes">Sometimes</div>
                     <div class="key opener-button" id="customization-panel-opener-button-always">Always</div>
-                    <input id="customization-panel-opener-input" maxlength="5" placeholder="Random" style="text-align: center; text-transform: uppercase; margin: 6px" />
+                    <input id="customization-panel-opener-input" maxlength="5" placeholder="Random" style="text-align: center; text-transform: uppercase; margin: 2px; padding: 2px" />
                 </div>
             </div>
             <div id="customization-panel-description"></div>
@@ -1825,7 +1861,7 @@
     });
 
     (async () => {
-        const APP_VERSION = 11;
+        const APP_VERSION = 12;
 
         let urlParams = new URLSearchParams(location.search);
         let isDev = urlParams.get("dev")?.length ? +urlParams.get("dev") !== 0 : location.href.includes("localhost") || location.href.includes("192.168");
@@ -2053,9 +2089,7 @@
         let handleReceivedGlobalLeaderboardData = (newData) => {
             globalLeaderboardData = newData;
             cacheGlobalLeaderboard();
-            if (document.querySelector("#start-panel").style.display !== "none") {
-                updateStartPanel();
-            }
+            updateStartPanel();
             if (document.body.classList.contains("showing-global-leaderboard")) {
                 updateGlobalLeaderboardPanel();
             }
@@ -2524,7 +2558,7 @@
                     return `with ${p} ${p === 1 ? "point" : "points"}`;
                 }
                 case "golf": {
-                    return `in ${-score[SCORE_KEY.golf.negGuesses]} guesses`;
+                    return `with ${-score[SCORE_KEY.golf.negGuesses]} guesses`;
                 }
                 case "welcome": {
                     return "";
@@ -2630,6 +2664,17 @@
         initializeSpecialTargetSet();
         /** @type {Map<string, number>} */
         let indexByTarget = new Map(allowedTargets.map((t, i) => [t, i]));
+        const BOT_AVOIDED_OPENERS = new Set(["CHUMP", "CRASS", "DEATH", "DOPEY", "DUMMY", "DUNCE", "GOOFY", "NINNY", "SILLY", "TRASH"]);
+        const BOT_ALLOWED_OPENERS = [...TARGETS].filter((t) => !BOT_AVOIDED_OPENERS.has(t));
+        let generateTarget = (event = undefined, rand = undefined, targets = undefined) => {
+            event ||= currentEvent;
+            rand ||= Math.random;
+            targets ||= allowedTargets;
+            let i = indexByTarget.get(event?.opener) || NaN;
+            let j = Math.floor(rand() * (targets.length - !isNaN(i)));
+            j += j >= i;
+            return targets[j];
+        };
 
         /** @type {Map<number, [string, Set<number>]>} */
         let animatingGuessesByBoard = new Map();
@@ -2997,16 +3042,18 @@
                         loadBoardState(currentOpponentBoardState, { boardEl: opponentBoardEl, fastAnimation: gameParams().fastAnimation });
                         if (v === "GGGGG") {
                             currentPlayerDone = true;
+                            let s = structuredClone(currentScore);
+                            s[SCORE_KEY.arena.negRoundTime] = -(Date.now() - currentPlayerStartTime);
                             sendScoreMessage({
                                 type: "score",
                                 eventId: currentEvent.id,
-                                score: structuredClone(currentScore),
-                                scoreText: formatScore(currentEvent.mode, currentScore),
+                                score: s,
+                                scoreText: formatScore(currentEvent.mode, s),
                                 verdict: currentBoardState.at(-1)?.at(1) || "",
                                 numGuesses: currentBoardState.length,
                                 done: true,
                                 guess: currentBoardState.at(-1)?.at(0) || "",
-                                hard: currentScore[SCORE_KEY.arena.playedOnHardMode],
+                                hard: s[SCORE_KEY.arena.playedOnHardMode],
                                 auto: true,
                             });
                         }
@@ -3157,6 +3204,9 @@
         const BACKSPACE_KEY = "1";
         let inputKey = (key) => {
             if (document.body.classList.contains("showing-panel") || document.body.classList.contains("showing-global-leaderboard")) {
+                if (document.querySelector("#start-panel").style.display !== "none") {
+                    playButton.click();
+                }
                 return;
             }
             if (currentEventEnded || isCurrentPlayersTurn === false || waitingForScoreAfterGuessInFactory === true || factoryGameToShowAfterAnimation || waitingForScoreAfterGuessInFactoryTimeoutHandle) {
@@ -3725,14 +3775,35 @@
         };
 
         document.body.classList.add("showing-panel");
+        let nicknameSelection = document.querySelector("#nickname-selection");
         let nicknameInput = document.querySelector("#nickname-input");
+        let nicknameDisplay = document.querySelector("#nickname-display");
+        let randomizeNickname = () => {
+            nicknameInput.value = "Player " + generateTarget(undefined, undefined, BOT_ALLOWED_OPENERS);
+        };
         if (isDev) {
             let el = document.querySelector("title");
             el.textContent = `(Dev) ${el.textContent}`;
+            randomizeNickname();
         } else {
             nicknameInput.value = localStorage.getItem("nickname") || "";
         }
-        nicknameInput.focus();
+        if (isDev || nicknameInput.value) {
+            nicknameSelection.style.display = "none";
+            nicknameDisplay.style.display = "";
+            nicknameDisplay.querySelector("span").textContent = nicknameInput.value || "–";
+            nicknameDisplay.querySelector("button").addEventListener("click", () => {
+                nicknameDisplay.style.display = "none";
+                nicknameSelection.style.display = "";
+                nicknameInput.select();
+                nicknameInput.focus();
+            });
+        } else {
+            nicknameInput.focus();
+        }
+        document.querySelector("#nickname-random-button").addEventListener("click", () => {
+            randomizeNickname();
+        });
         const EVENT_MODES = ["factory", "duo", "arena", "circuit", "sprint", "golf"];
         let createEvent = (options = {}) => {
             options = {
@@ -3834,8 +3905,9 @@
             }[e.mode];
         };
         const BOT_NAME = "Rattington";
+        let currentEventToShowInfo = () => (currentEvent?.mode && !(currentEvent?.mode === "welcome" && !currentEvent.tournament) ? currentEvent : upcomingEvent) || { id: -1, mode: "welcome" };
         let showEventInfo = () => {
-            let event = (currentEvent?.mode && !(currentEvent?.mode === "welcome" && !currentEvent.tournament) ? currentEvent : upcomingEvent) || { id: -1, mode: "welcome" };
+            let event = currentEventToShowInfo();
             document.querySelector("#event-name").innerHTML = formatEventNameWithHardModeHTML(event);
             document.querySelector("#event-description").innerHTML =
                 {
@@ -3859,8 +3931,8 @@
             let openerAndHandModeDescription = "";
             if (event.opener) {
                 openerAndHandModeDescription += `
-                    <h4>Opener</h4>
-                    <p>"${event.opener}" is the chosen first guess for every Wordle.</p>
+                    <h4>Specified Opener</h4>
+                    <p>"${event.opener}" is chosen as the first guess for every Wordle.</p>
                 `;
             }
             if (isEventOnHardMode(event)) {
@@ -3998,19 +4070,10 @@
                 document.querySelector("#main").focus();
             }
             if (panelToShow === "start-panel") {
-                nicknameInput.classList.remove("shaking");
+                nicknameSelection.classList.remove("shaking");
             }
         };
         let playButton = document.querySelector("#play-button");
-        let generateTarget = (event = undefined, rand = undefined, targets = undefined) => {
-            event ||= currentEvent;
-            rand ||= Math.random;
-            targets ||= allowedTargets;
-            let i = indexByTarget.get(event?.opener) || NaN;
-            let j = Math.floor(rand() * (targets.length - !isNaN(i)));
-            j += j >= i;
-            return targets[j];
-        };
         let createUnownedFactoryGame = (addBotGuess = true, event = undefined) => {
             event ||= currentEvent;
             let target = generateTarget(event);
@@ -4028,9 +4091,9 @@
         let validateNickname = () => {
             let p = nicknameInput.value.slice(0, nicknameInput.maxLength).trim();
             let shakeNameInput = () => {
-                nicknameInput.classList.remove("shaking");
+                nicknameSelection.classList.remove("shaking");
                 void nicknameInput.offsetWidth;
-                nicknameInput.classList.add("shaking");
+                nicknameSelection.classList.add("shaking");
                 nicknameInput.focus();
             };
             if (p.toLowerCase().endsWith(BOT_NAME.toLowerCase())) {
@@ -4038,7 +4101,7 @@
                 shakeNameInput();
                 return true;
             }
-            if ((!p && !isInPrivateRoom) || obscenityMatcher.hasMatch(p)) {
+            if (!p || obscenityMatcher.hasMatch(p)) {
                 shakeNameInput();
                 return true;
             }
@@ -4336,7 +4399,7 @@
         const DEV_MOCK_TOURNAMENT = (() => {
             let d = new Date();
             return new Date(2026, 10, 13, 19).getTime();
-            // return Date.now() + 17000; //+ 25 * 3600000 + 5000;
+            // return Date.now() + 23000; //+ 25 * 3600000 + 5000;
             // return new Date(d.getFullYear(), d.getMonth(), d.getDate(), 20, 9, 40).getTime();
         })();
         const TOURNAMENT_EVENT_WINDOW = isDev ? (1 ? 6000 : (Date.now() - DEV_MOCK_TOURNAMENT) / 5) : 120000;
@@ -4624,9 +4687,6 @@
                 currentRoomId = roomId;
                 if (self) {
                     currentUid = uid;
-                    if (isDev && !nicknameInput.value) {
-                        nicknameInput.value = "Player " + generateTarget(undefined, undefined, TARGETS);
-                    }
                     if (totalUsers === 1) {
                         initializeRoom(date);
                         return;
@@ -4859,17 +4919,7 @@
                     return;
                 }
                 clearTimeout(autoReloadForTournamentTimeout);
-                if (!player) {
-                    // Allow an anonymous player to join private rooms and generate "Player X" as their name
-                    let i = playerByUid.size;
-                    do {
-                        ++i;
-                        player = `Player ${i}`;
-                    } while (playerIds.has(player));
-                    if (uid === currentUid) {
-                        currentPlayer = player;
-                    }
-                } else if (uid === currentUid) {
+                if (uid === currentUid) {
                     localStorage.setItem("nickname", currentPlayer);
                 }
                 playerByUid.set(uid, player);
@@ -5190,6 +5240,7 @@
                 currentPlayerWaitingForOthers = false;
                 currentEventEnded = false;
                 upcomingPairingTime = undefined;
+                updateStartPanel();
                 showEventInfo();
                 checkAutoSelfKickTimeout();
                 archivedLeaderboardData = undefined;
@@ -5234,7 +5285,7 @@
                 if (ignoredUids.has(uid)) {
                     return;
                 }
-                if (eventId !== currentEvent.id + (currentEvent.mode === "circuit" && currentGameIndex)) {
+                if (!currentEvent || eventId !== currentEvent.id + (currentEvent.mode === "circuit" && currentGameIndex)) {
                     return;
                 }
                 playersAcknowledgedEventStart.set(playerByUid.get(uid), Date.now());
@@ -5303,7 +5354,7 @@
                             handleLoss(partner, true, -score[SCORE_KEY.arena.negRoundTime]);
                         }
                     } else if (done) {
-                        handleLoss(player, !currentPartner, -currentScore[SCORE_KEY.arena.negRoundTime]); // Panel shows after alert hides; handled by postGameDelayTimeout
+                        handleLoss(player, !currentPartner, -score[SCORE_KEY.arena.negRoundTime]); // Panel shows after alert hides; handled by postGameDelayTimeout
                     }
                     if (done) {
                         checkForZombies(true);
@@ -5748,10 +5799,22 @@
             }
         };
         let updateStartPanel = () => {
+            if (document.querySelector("#start-panel").style.display === "none") {
+                return;
+            }
             startPanelHeading.classList.toggle("clickable", isInPrivateRoom);
             document.querySelector("#start-panel-description").textContent = isInPrivateRoom ? "Invite friends or practice solo in your private room" : "Compete against other avid Wordlers in rotating challenges";
             playButton.disabled = !joinedRoom;
-            playButton.textContent = !joinedRoom ? "Loading..." : isInPrivateRoom ? ((currentEvent || upcomingEvent).mode === "welcome" ? "Start" : "Join") : document.body.classList.contains("tournament-themed") ? "Join Tournament" : "Play";
+            playButton.innerHTML = !joinedRoom
+                ? "Loading..."
+                : isInPrivateRoom
+                  ? (currentEvent || upcomingEvent).mode === "welcome"
+                      ? "Start"
+                      : "Join"
+                  : `
+                        <span class="material-symbols-outlined" style="font-size: 1.33em; margin-inline: -2px 4px; transform: translateY(0.5px)">${eventIcon(currentEventToShowInfo())}</span>
+                        ${document.body.classList.contains("tournament-themed") ? "Join Tournament" : "Play"}
+                    `;
             document.querySelector("#start-panel-extra-options").style.display = !isInPrivateRoom ? "" : "none";
             copyRoomLinkButton.style.display = isInPrivateRoom ? "" : "none";
             updateStartPanelUserCountLabel();
@@ -5877,8 +5940,8 @@
                 document.querySelector("#chat-message-container").innerHTML = "";
                 document.querySelector("#mini-leaderboard").innerHTML = "";
                 resetToInitialEventStates();
-                updateStartPanel();
                 showOrHidePanel("start-panel");
+                updateStartPanel();
                 document.body.classList.remove("tournament-themed");
             });
             return () => {
@@ -6566,7 +6629,6 @@
         };
         setInterval(updateCountdownInPanel, 125);
 
-        const BOT_AVOIDED_OPENERS = ["CHUMP", "CRASS", "DEATH", "DOPEY", "DUMMY", "DUNCE", "GOOFY", "NINNY", "SILLY", "TRASH"];
         let botPlay = (options = {}) => {
             options = {
                 board: currentBoardState,
@@ -6577,7 +6639,7 @@
             };
             let { board, hardMode, worse, rand } = options;
             let candidateTargets = [];
-            let shuffledTargets = shuffled(TARGETS, rand);
+            let shuffledTargets = shuffled(board.length ? TARGETS : BOT_ALLOWED_OPENERS, rand);
             for (let t of shuffledTargets) {
                 let bad = (() => {
                     for (let i = board.length - 1; i >= 0; --i) {
@@ -6627,12 +6689,6 @@
                     }
                     candidateGuesses.add(t);
                     nonHardModeGuesses.add(t);
-                }
-            }
-            if (!board.length) {
-                for (let g of BOT_AVOIDED_OPENERS) {
-                    candidateGuesses.delete(g);
-                    nonHardModeGuesses.delete(g);
                 }
             }
             for (let g of candidateGuesses) {
