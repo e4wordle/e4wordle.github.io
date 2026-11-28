@@ -718,7 +718,7 @@
         }
     }
     .mode-button:not(.green) {
-        .material-symbols-outlined {
+        .mode-button-icon {
             font-size: 26px;
             opacity: 0.75;
         }
@@ -726,7 +726,7 @@
             display: none;
         }
     }
-    .mode-button.green .material-symbols-outlined {
+    .mode-button.green .mode-button-icon {
         font-size: 22px;
     }
     .opener-button {
@@ -1518,13 +1518,13 @@
                     <div style="display: flex">
                         <button class="letter key mode-button judged nonempty green" id="customization-panel-mode-button-factory">
                             <div>
-                                <span class="material-symbols-outlined">conveyor_belt</span>
+                                <span class="material-symbols-outlined mode-button-icon">conveyor_belt</span>
                                 <span class="mode-button-name-label">Factory</span>
                             </div>
                         </button>
                         <button class="letter key mode-button judged nonempty" id="customization-panel-mode-button-duo">
                             <div>
-                                <span class="material-symbols-outlined">group</span>
+                                <span class="material-symbols-outlined mode-button-icon">group</span>
                                 <span class="mode-button-name-label">Duo</span>
                             </div>
                         </button>
@@ -1532,19 +1532,19 @@
                     <div style="display: flex">
                         <button class="letter key mode-button judged nonempty" id="customization-panel-mode-button-circuit">
                             <div>
-                                <span class="material-symbols-outlined" style="zoom: 1.125; transform: translateX(1px)">sports_score</span>
+                                <span class="material-symbols-outlined mode-button-icon" style="zoom: 1.125; transform: translateX(1px)">sports_score</span>
                                 <span class="mode-button-name-label">Circuit</span>
                             </div>
                         </button>
                         <button class="letter key mode-button judged nonempty" id="customization-panel-mode-button-random">
                             <div>
-                                <span class="material-symbols-outlined">question_exchange</span>
+                                <span class="material-symbols-outlined mode-button-icon">question_exchange</span>
                                 <span class="mode-button-name-label">Random</span>
                             </div>
                         </button>
                         <button class="letter key mode-button judged nonempty" id="customization-panel-mode-button-arena">
                             <div>
-                                <span class="material-symbols-outlined" style="zoom: 0.917; transform: translateY(1px)">swords</span>
+                                <span class="material-symbols-outlined mode-button-icon" style="zoom: 0.917; transform: translateY(1px)">swords</span>
                                 <span class="mode-button-name-label">Arena</span>
                             </div>
                         </button>
@@ -1552,13 +1552,13 @@
                     <div style="display: flex">
                         <button class="letter key mode-button judged nonempty" id="customization-panel-mode-button-golf">
                             <div>
-                                <span class="material-symbols-outlined">sports_golf</span>
+                                <span class="material-symbols-outlined mode-button-icon">sports_golf</span>
                                 <span class="mode-button-name-label">Golf</span>
                             </div>
                         </button>
                         <button class="letter key mode-button judged nonempty" id="customization-panel-mode-button-sprint">
                             <div>
-                                <span class="material-symbols-outlined" style="transform: translateY(1px)">sprint</span>
+                                <span class="material-symbols-outlined mode-button-icon" style="transform: translateY(1px)">sprint</span>
                                 <span class="mode-button-name-label">Sprint</span>
                             </div>
                         </button>
@@ -3283,16 +3283,16 @@
             }
         };
         let loadUnownedFactoryGameState = () => {
-            if (!factoryGameToShowAfterAnimation) {
-                console.assert(false);
-                factoryGameToShowAfterAnimation = createUnownedFactoryGame();
-            }
             target = factoryGameToShowAfterAnimation.target;
+            if (currentBoardState.length === gameParams().guessLimit || currentBoardState.at(-1)?.at(1) === "GGGGG") {
+                // Regular next game transition without passing animation
+                loadNextGame(gameParams().fastAnimation);
+                return;
+            }
             currentBoardState = factoryGameToShowAfterAnimation.board;
-            if (factoryGameToShowAfterAnimation.lastGuesser === currentPlayer || (currentBoardState.length === 0 && playerByUid.size === 1 && Math.random() < 0.5)) {
-                // Make a bot guess so the player doesn't get bored from only solving Wordles passed to themselves
+            if (factoryGameToShowAfterAnimation.lastGuesser === currentPlayer) {
                 let g;
-                if (currentBoardState.length < gameParams().guessLimit - 1 && ((g = botPlay({ worse: playerByUid.size > 1 })), g !== target)) {
+                if (currentBoardState.length < gameParams().guessLimit - 1 && (g = botPlay({ hardMode: false, worse: true, avoidTarget: target }))) {
                     currentBoardState.push([g, judge(g, target)]);
                 }
             }
@@ -3397,46 +3397,19 @@
                                 updateBanner();
                                 return;
                             }
-
-                            let loadNextGame = () => {
-                                if (currentEvent.mode === "factory" && !isBoardAnimating()) {
-                                    if (!waitingForScoreAfterGuessInFactory && factoryGameToShowAfterAnimation) {
-                                        requestAnimationFrame(() => {
-                                            loadUnownedFactoryGameState();
-                                        });
-                                    }
-                                    return;
-                                }
-                                if (currentEvent.mode === "arena") {
-                                    showDuelTransitionPanel(verdict === "GGGGG");
-                                    return;
-                                }
-
-                                ++currentGameIndex;
-                                console.assert(currentGameIndex < numGames());
-                                colorKeyboard(0, state);
-                                if (["duo", "sprint", "golf"].includes(currentEvent.mode)) {
-                                    target = currentEvent.targets[currentGameIndex];
-                                }
-                                currentBoardState = [];
-                                if (currentEvent.opener) {
-                                    let v = judge(currentEvent.opener, target);
-                                    currentBoardState.push([currentEvent.opener, v]);
-                                    loadBoardState([], { fastAnimation: true, keyboardColorState: fastAnimation ? currentBoardState : undefined, leaderboardOverride: fastAnimation ? undefined : playerLeaderboardData.get(currentPlayer) });
-                                    if (fastAnimation) {
-                                        colorKeyboard(1, currentBoardState);
-                                    }
-                                    loadBoardState(currentBoardState, { fastAnimation: gameParams().fastAnimation });
-                                    updateCurrentScore(v, true);
-                                } else {
-                                    loadBoardState(currentBoardState, { fastAnimation: true });
-                                }
-                                if (currentEvent.mode === "duo") {
-                                    playerTurnDueTime = Date.now() + duoGuessTimeLimit(!!currentEvent.tournament);
-                                }
-                                updateBanner();
-                            };
-                            loadNextGame();
+                            // if (currentEvent.mode === "factory" && !isBoardAnimating()) {
+                            //     if (!waitingForScoreAfterGuessInFactory && factoryGameToShowAfterAnimation) {
+                            //         requestAnimationFrame(() => {
+                            //             loadUnownedFactoryGameState();
+                            //         });
+                            //     }
+                            //     return;
+                            // }
+                            if (currentEvent.mode === "arena") {
+                                showDuelTransitionPanel(verdict === "GGGGG");
+                                return;
+                            }
+                            loadNextGame(fastAnimation);
                         },
                         alertShown ? (fastAnimation && currentEvent.mode !== "arena" ? 1000 : 2000) : fastAnimation ? 833 : 1833,
                     );
@@ -3518,6 +3491,39 @@
             if (!isBoardAnimating() && boardEl === playerBoardEl) {
                 colorKeyboard(currentBoardState.length, keyboardColorState || state);
             }
+        };
+        let loadNextGame = (fastAnimation) => {
+            if (currentEvent.mode === "factory") {
+                if (isBoardAnimating() || waitingForScoreAfterGuessInFactory || !factoryGameToShowAfterAnimation) {
+                    return;
+                }
+                target = factoryGameToShowAfterAnimation.target;
+                factoryGameToShowAfterAnimation = undefined;
+            } else {
+                ++currentGameIndex;
+                console.assert(currentGameIndex < numGames());
+                colorKeyboard(0, []);
+                if (["duo", "sprint", "golf"].includes(currentEvent.mode)) {
+                    target = currentEvent.targets[currentGameIndex];
+                }
+            }
+            currentBoardState = [];
+            if (currentEvent.opener) {
+                let v = judge(currentEvent.opener, target);
+                currentBoardState.push([currentEvent.opener, v]);
+                loadBoardState([], { fastAnimation: true, keyboardColorState: fastAnimation ? currentBoardState : undefined, leaderboardOverride: fastAnimation ? undefined : playerLeaderboardData.get(currentPlayer) });
+                if (fastAnimation) {
+                    colorKeyboard(1, currentBoardState);
+                }
+                loadBoardState(currentBoardState, { fastAnimation: gameParams().fastAnimation });
+                updateCurrentScore(v, true);
+            } else {
+                loadBoardState(currentBoardState, { fastAnimation: true });
+            }
+            if (currentEvent.mode === "duo") {
+                playerTurnDueTime = Date.now() + duoGuessTimeLimit(!!currentEvent.tournament);
+            }
+            updateBanner();
         };
         let initializeChat = () => {
             let shouldShowChat = !!+(localStorage.getItem("showChat") || "1");
@@ -3779,7 +3785,15 @@
         let nicknameInput = document.querySelector("#nickname-input");
         let nicknameDisplay = document.querySelector("#nickname-display");
         let randomizeNickname = () => {
-            nicknameInput.value = "Player " + generateTarget(undefined, undefined, BOT_ALLOWED_OPENERS);
+            let p = `Solver "${generateTarget(undefined, undefined, BOT_ALLOWED_OPENERS)}"`;
+            if (!matchMedia("(max-width: 576px)").matches) {
+                nicknameInput.focus();
+                nicknameInput.select();
+                if (document.execCommand?.("insertText", false, p)) {
+                    return;
+                }
+            }
+            nicknameInput.setRangeText(p, 0, nicknameInput.value.length, "end");
         };
         if (isDev) {
             let el = document.querySelector("title");
@@ -3951,8 +3965,15 @@
                         <h4>Time Limit</h4>
                         ${event.tournament ? `The challenge ends when all but one player have solved 9 Wordles, or after ${initialEventTimeLimit(event) / 60000} minutes total.` : `The challenge ends when all but one player have solved 9 Wordles, or ${acceleratedTimeLimit(event.mode) / 60000} minutes after half of the players have solved 9 Wordles.`}
                         <h4>Mechanics</h4>
-                        <p>Each player starts with an assigned random Wordle. An extra Wordle is created unassigned. After a player makes a guess, they trade their Wordle with the unassigned Wordle, keeping the factory in motion.</p>
-                        ${playerByUid.size + !playerByUid.has(currentUid) <= 1 ? `<p>You are playing with <em><b>${BOT_NAME}</b></em>, an adventurous Wordle bot, while waiting for another human player.</p>` : ""}
+                        <p>Each player starts with a random Wordle, plus one extra Wordle shared among all players. After each guess:</p>
+                        <ul class="gapped">
+                            <li>If you solve your Wordle, you get a new one.</li>
+                            <li><p>Otherwise, you trade your Wordle for the extra one.
+                                <ul>
+                                    <li>If your original comes back to you before anyone else gets a guess in, <em><b>${BOT_NAME}</b></em>, an adventurous Wordle bot, makes a guess before the trade (but not one that would solve it or use up the last guess).</li>
+                                </ul>
+                            </p></li>
+                        </ul></p>
                     `;
                     break;
                 }
@@ -4074,16 +4095,14 @@
             }
         };
         let playButton = document.querySelector("#play-button");
-        let createUnownedFactoryGame = (addBotGuess = true, event = undefined) => {
+        let createUnownedFactoryGame = (addBotGuesses = 0, event = undefined) => {
             event ||= currentEvent;
             let target = generateTarget(event);
             let board = event.opener ? [[event.opener, judge(event.opener, target)]] : [];
-            if (addBotGuess) {
-                for (let i = 0; i < (event.opener ? 1 : 2); ++i) {
-                    let g = botPlay({ board, hardMode: !!event.opener });
-                    if (g !== target) {
-                        board.push([g, judge(g, target)]);
-                    }
+            for (let i = 0; i < addBotGuesses; ++i) {
+                let g = botPlay({ board, hardMode: false, worse: true, avoidTarget: target });
+                if (g) {
+                    board.push([g, judge(g, target)]);
                 }
             }
             return { target, board };
@@ -4151,7 +4170,7 @@
                             : createEvent(),
                 };
                 if (upcomingEvent.mode === "factory") {
-                    m.unownedGame = createUnownedFactoryGame(true, upcomingEvent);
+                    m.unownedGame = createUnownedFactoryGame(2, upcomingEvent);
                 }
                 room.send(m);
             }
@@ -4706,6 +4725,7 @@
                                     ignoredUids.add(u);
                                 }
                             }
+                            totalUsers = newTotalUids - ignoredUids.size;
                             initializeRoom(date + MESSAGE_PENDING_TIME_LIMIT);
                         } else {
                             handleRoomFull(autoEnter);
@@ -5378,19 +5398,34 @@
                 if (!leaderboardDataVoided) {
                     playerLeaderboardData.set(player, { score, scoreText, verdict, numGuesses, done });
                 }
-                if (!playerByUid.has(currentUid) || (uid === currentUid ? !isBoardAnimating() : !(numGuesses === 1 && currentEvent.opener))) {
+                // Avoid spoiling an opener's verdict with mini-leaderboard items while opener's flipping animation is playing
+                let shouldPopulateMiniLeaderboardItem = (() => {
+                    if (!playerByUid.has(currentUid)) {
+                        return true;
+                    }
+                    if (uid === currentUid) {
+                        return !isBoardAnimating();
+                    }
+                    if (!(currentEvent.opener && numGuesses === 1)) {
+                        return true;
+                    }
+                    let c = currentBoardState.length;
+                    return c > 1 || (c > 0 && !isBoardAnimating());
+                })();
+                if (shouldPopulateMiniLeaderboardItem) {
                     populateMiniLeaderboardItem(player, document.querySelector(`#mini-leaderboard-item-${playerIds.get(player)}`));
                 }
                 checkEventEndOrAcceleration();
                 switch (currentEvent.mode) {
                     case "factory": {
-                        if (currentEvent.opener && !playersGuessedInCurrentEvent.has(player)) {
+                        if (currentEvent.opener && numGuesses === 1) {
+                            // Opener does not trigger a pass
                             break;
                         }
                         // Load next board only now for up-to-date unowned game
                         if (uid === currentUid) {
                             waitingForScoreAfterGuessInFactory = undefined;
-                            factoryGameToShowAfterAnimation = verdict === "GGGGG" || numGuesses === gameParams().guessLimit ? createUnownedFactoryGame(false) : currentUnownedFactoryGame;
+                            factoryGameToShowAfterAnimation = verdict === "GGGGG" || numGuesses === gameParams().guessLimit ? createUnownedFactoryGame() : currentUnownedFactoryGame;
                             if (!isBoardAnimating() && !postGameDelayTimeout) {
                                 loadUnownedFactoryGameState();
                             }
@@ -6622,7 +6657,7 @@
                           : createEvent(),
                 };
                 if (upcomingEvent.mode === "factory") {
-                    m.unownedGame = createUnownedFactoryGame(true, upcomingEvent);
+                    m.unownedGame = createUnownedFactoryGame(2, upcomingEvent);
                 }
                 room.send(m);
             }
@@ -6634,13 +6669,17 @@
                 board: currentBoardState,
                 hardMode: !!currentEvent?.opener,
                 worse: false,
+                avoidTarget: undefined,
                 rand: Math.random,
                 ...options,
             };
-            let { board, hardMode, worse, rand } = options;
+            let { board, hardMode, worse, avoidTarget, rand } = options;
             let candidateTargets = [];
             let shuffledTargets = shuffled(board.length ? TARGETS : BOT_ALLOWED_OPENERS, rand);
             for (let t of shuffledTargets) {
+                if (t === avoidTarget) {
+                    continue;
+                }
                 let bad = (() => {
                     for (let i = board.length - 1; i >= 0; --i) {
                         let [g, v] = board[i];
@@ -6675,7 +6714,7 @@
                 }
             }
             if (candidateTargets.length <= 2) {
-                return candidateTargets[0];
+                return candidateTargets[0]; // May be undefined, if avoidTarget was the only sensible guess
             }
             let candidateGuesses = new Set(candidateTargets.concat());
             hardMode ||= settings.alwaysHardMode;
