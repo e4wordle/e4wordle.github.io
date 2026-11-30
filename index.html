@@ -2450,7 +2450,8 @@
             guessLimit: 6,
             fastAnimation: FAST_ANIMATION_MODES.includes(currentEvent?.mode),
         });
-        let isEventOnHardMode = (event) => !!event.opener && ["arena", "sprint"].includes(event.mode);
+        let noHardMode = urlParams.has("no-hard");
+        let isEventOnHardMode = (event) => !noHardMode && !!event.opener && ["arena", "sprint"].includes(event.mode);
         let getShortScoreForGlobalLeaderboard = (mode, score) => {
             let s = decomposeScore(mode, score);
             let ans = (() => {
