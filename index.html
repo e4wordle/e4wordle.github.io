@@ -960,9 +960,8 @@
         > :nth-child(1) {
             font-size: 14px;
             font-weight: bold;
-            max-height: 2em;
             margin-top: 2px;
-            span {
+            span.material-symbols-outlined {
                 font-size: 14px;
             }
         }
@@ -1875,6 +1874,7 @@
             console.trace("");
             console.groupEnd();
         };
+        let escapeHTML = (s) => s.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
         const DEFAULT_NUM_GAMES = 9;
         let numGamesFromURLParam = Math.min(Math.max(parseInt(urlParams.get("games")) || DEFAULT_NUM_GAMES, 1), 36);
         let numGames = () => (isDev || totalUsers === 1 ? numGamesFromURLParam : DEFAULT_NUM_GAMES);
@@ -2186,7 +2186,7 @@
                     switch (globalLeaderboardPanelSelectedMode) {
                         case "overall": {
                             return `
-                                <div style="width: 130px" title="${a[0]}">
+                                <div style="width: 130px" title="${escapeHTML(a[0])}">
                                     ${medalHTML}
                                     <b class="no-wrap">${a[0]}</b>
                                 </div>
@@ -2197,7 +2197,7 @@
                         }
                         case "factory": {
                             return `
-                                <div style="width: 130px" title="${a[0]}">
+                                <div style="width: 130px" title="${escapeHTML(a[0])}">
                                     ${medalHTML}
                                     <b class="no-wrap">${a[0]}</b>
                                 </div>
@@ -2208,7 +2208,7 @@
                         }
                         case "duo": {
                             return `
-                                <div style="width: 194px" title="${a[0]}">
+                                <div style="width: 194px" title="${escapeHTML(a[0])}">
                                     ${medalHTML}
                                     <b class="no-wrap">${a[0]}</b>
                                 </div>
@@ -2222,7 +2222,7 @@
                         }
                         case "golf": {
                             return `
-                                <div style="width: 130px" title="${a[0]}">
+                                <div style="width: 130px" title="${escapeHTML(a[0])}">
                                     ${medalHTML}
                                     <b class="no-wrap">${a[0]}</b>
                                 </div>
@@ -2236,7 +2236,7 @@
                         }
                         case "sprint": {
                             return `
-                                <div style="width: 130px" title="${a[0]}">
+                                <div style="width: 130px" title="${escapeHTML(a[0])}">
                                     ${medalHTML}
                                     <b class="no-wrap">${a[0]}</b>
                                 </div>
@@ -6258,7 +6258,7 @@
                     .map(
                         (o, i) => `
                             <div style="display: flex">
-                                <div class="no-wrap" style="width: 124px" title="${o[0]}"><b>${o[0]}</b></div>
+                                <div class="no-wrap" style="width: 124px" title="${escapeHTML(o[0])}"><b>${o[0]}</b></div>
                                 <div style="width: 84px; text-align: center">
                                     ${o[1].score[SCORE_KEY.circuit.points]} <span style="font-size: 12px">(+${-o[1].score[SCORE_KEY.circuit.negRoundPoints]})</span>
                                 </div>
@@ -6407,8 +6407,20 @@
                     continue;
                 }
                 el.classList.toggle("smaller-text", smallerText);
+                let displayHTML =
+                    currentEvent.mode !== "duo"
+                        ? displayName
+                        : (() => {
+                              let p1 = sortedPlayers[i][2][0];
+                              let p2 = displayName.slice(p1.length + 3);
+                              return `
+                                  <span class="no-wrap">${p1}</span>
+                                  +
+                                  <span class="no-wrap">${p2}</span>
+                              `;
+                          })();
                 el.innerHTML = `
-                    <div title="${displayName}">${displayName}</div>
+                    <div title="${escapeHTML(displayName)}">${displayHTML}</div>
                     <div>
                         ${scoreText}
                         ${scoreText2 ? `<div style="font-size: 11px">${scoreText2}</div>` : ""}
@@ -6431,7 +6443,7 @@
                     .map(
                         ([p, s], i) => `
                             <div class="leaderboard-item" id="room-leaderboard-item-${playerIds.get(p)}">
-                                <div style="width: 136px" title="${p}">
+                                <div style="width: 136px" title="${escapeHTML(p)}">
                                     ${forTournamentEndScreen && i >= 0 && i < 3 ? `<div class="final-leaderboard-top-item rank-${i + 1}"></div>` : ""}
                                     <b class="no-wrap">${p}</b>
                                 </div>
