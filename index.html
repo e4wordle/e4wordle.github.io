@@ -1714,7 +1714,7 @@
     </div>
 </div>
 <div id="global-leaderboard" class="panel">
-    <div style="display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%">
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 12px; width: 332px">
         <h3 style="font-weight: normal; margin-block: 0.5em">Daily Duo Leaderboard</h3>
         <div style="width: 100%; display: none"></div>
         <div style="width: 100%; display: _none">
@@ -2290,7 +2290,7 @@
                 document.querySelector("#global-leaderboard-no-participation-description").style.display = isInPrivateRoom ? "" : "none";
             };
             setInterval(() => {
-                if (document.body.classList.contains("showing-global-leaderboard")) {
+                if (!isDev && document.body.classList.contains("showing-global-leaderboard")) {
                     updateGlobalLeaderboardPanel(); // Only to update the relative times ("x minutes ago" displays)
                 }
             }, 30000);
@@ -2558,7 +2558,7 @@
                     return `with ${p} ${p === 1 ? "point" : "points"}`;
                 }
                 case "golf": {
-                    return `with ${-score[SCORE_KEY.golf.negGuesses]} guesses`;
+                    return `in ${-score[SCORE_KEY.golf.negGuesses]} guesses`;
                 }
                 case "welcome": {
                     return "";
@@ -3036,7 +3036,7 @@
                     if (Math.random() < p + a * t) {
                         lastOpponentGuessTime = Date.now();
                         playAudio("score");
-                        let g = botPlay({ board: currentOpponentBoardState, worse: true });
+                        let g = botPlay({ board: currentOpponentBoardState, worse: 1 });
                         let v = judge(g, target);
                         currentOpponentBoardState.push([g, v]);
                         loadBoardState(currentOpponentBoardState, { boardEl: opponentBoardEl, fastAnimation: gameParams().fastAnimation });
@@ -3292,7 +3292,7 @@
             currentBoardState = factoryGameToShowAfterAnimation.board;
             if (factoryGameToShowAfterAnimation.lastGuesser === currentPlayer) {
                 let g;
-                if (currentBoardState.length < gameParams().guessLimit - 1 && (g = botPlay({ hardMode: false, worse: true, avoidTarget: target }))) {
+                if (currentBoardState.length < gameParams().guessLimit - 1 && (g = botPlay({ hardMode: false, worse: 2, avoidTarget: target }))) {
                     currentBoardState.push([g, judge(g, target)]);
                 }
             }
@@ -3397,14 +3397,6 @@
                                 updateBanner();
                                 return;
                             }
-                            // if (currentEvent.mode === "factory" && !isBoardAnimating()) {
-                            //     if (!waitingForScoreAfterGuessInFactory && factoryGameToShowAfterAnimation) {
-                            //         requestAnimationFrame(() => {
-                            //             loadUnownedFactoryGameState();
-                            //         });
-                            //     }
-                            //     return;
-                            // }
                             if (currentEvent.mode === "arena") {
                                 showDuelTransitionPanel(verdict === "GGGGG");
                                 return;
@@ -4100,7 +4092,7 @@
             let target = generateTarget(event);
             let board = event.opener ? [[event.opener, judge(event.opener, target)]] : [];
             for (let i = 0; i < addBotGuesses; ++i) {
-                let g = botPlay({ board, hardMode: false, worse: true, avoidTarget: target });
+                let g = botPlay({ board, hardMode: false, worse: 1, avoidTarget: target });
                 if (g) {
                     board.push([g, judge(g, target)]);
                 }
@@ -6680,7 +6672,7 @@
             options = {
                 board: currentBoardState,
                 hardMode: !!currentEvent?.opener,
-                worse: false,
+                worse: 0,
                 avoidTarget: undefined,
                 rand: Math.random,
                 ...options,
@@ -6762,14 +6754,16 @@
                 }
             }
             b.sort((a, b) => b[0] - a[0]);
+            let hBound = board.length ? [2, 4, Infinity][worse] : 0.5;
             for (let i = b.length - 1; i >= 1; --i) {
-                if (b[i][0] < b[0][0] - (board.length ? (worse ? 4 : 2) : 0.5) || (b[i][0] <= bestHardModeH && nonHardModeGuesses.has(b[i][1]))) {
+                if (b[i][0] < b[0][0] - hBound || (b[i][0] <= bestHardModeH && nonHardModeGuesses.has(b[i][1]))) {
                     b.splice(i, 1);
                     continue;
                 }
             }
+            let hScalingBase = board.length ? [36, 4, 0.75][worse] : 64;
             for (let i = 1; i < b.length; ++i) {
-                b[i][0] = (i === 1 ? 1 : b[i - 1][0]) + Math.pow(board.length ? (worse ? 4 : 36) : 64, b[i][0] - b[0][0]);
+                b[i][0] = (i === 1 ? 1 : b[i - 1][0]) + Math.pow(hScalingBase, b[i][0] - b[0][0]);
             }
             b[0][0] = 1;
             let r = rand() * b.at(-1)[0];
