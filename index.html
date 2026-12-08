@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet" />
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&display=block" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:FILL@0..1&display=block" rel="stylesheet" />
 <link href="https://cdn.jsdelivr.net/npm/remixicon@4.9.1/fonts/remixicon.css" rel="stylesheet" />
 <style id="main-styles">
     body.tournament-themed {
@@ -43,11 +43,20 @@
     }
     i {
         font-weight: 300;
+        b {
+            font-weight: 500;
+        }
     }
     .no-wrap {
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
+    }
+    .no-display {
+        display: none !important;
+    }
+    .material-symbols-outlined.icon-filled {
+        font-variation-settings: "FILL" 1;
     }
     .hide-cursor,
     .hide-cursor * {
@@ -101,8 +110,13 @@
         font-size: 14px;
     }
     .divider {
-        border: 1px inset #a0a0a080;
-        width: 100%;
+        &:not(.vertical) {
+            border-top: 1px solid hsla(0, 0%, 58.3%, 83.3%);
+            width: 100%;
+        }
+        &.vertical {
+            border-left: 1px solid hsla(0, 0%, 58.3%, 83.3%);
+        }
     }
     th,
     td {
@@ -762,7 +776,11 @@
         -webkit-user-select: none;
         cursor: pointer;
     }
-    #global-leaderboard {
+    #global-leaderboard,
+    #tournaments-panel,
+    #achievements-panel,
+    #stats-record-panel,
+    #mobile-additions-panel {
         position: absolute;
         bottom: 64px;
         padding: 24px;
@@ -800,6 +818,111 @@
     }
     .global-leaderboard-mode-button {
         padding: 0;
+    }
+    #achievements-table .final-leaderboard-top-item {
+        min-width: 56px;
+        max-width: 56px;
+        height: 56px;
+        &.rank-0 {
+            color: white;
+        }
+        &:not(.rank-0) {
+            span,
+            i {
+                opacity: 0.875;
+            }
+        }
+        span,
+        i {
+            font-weight: normal;
+            font-size: 32px;
+            user-select: none;
+            pointer-events: none;
+        }
+        &.empty {
+            border-color: hsl(0, 0%, 54.2%, 66.7%);
+            background-color: transparent;
+            opacity: 0.5;
+            span,
+            i {
+                visibility: hidden;
+                /* opacity: random(-0.25, 0.25); */
+            }
+            &:active {
+                background: hsla(0, 0%, 50%, 16.7%);
+            }
+            &.selected {
+                opacity: 1;
+            }
+        }
+        &.unselected {
+            opacity: 0.167;
+        }
+    }
+    #achievements-tiers-section .final-leaderboard-top-item {
+        &.unselected {
+            opacity: 0.333;
+            &.empty {
+                opacity: 0.25;
+            }
+        }
+    }
+    #achievements-distribution-table > div {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        > :nth-child(1) {
+            font-size: 11px;
+            width: 0.667em;
+        }
+        > :nth-child(2) {
+            font-size: 12px;
+            font-weight: 600;
+        }
+    }
+    #achievements-stats-table > div {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        > :nth-child(1) {
+            font-size: 12px;
+        }
+        > :nth-child(2) {
+            font-size: 13px;
+            font-weight: 600;
+        }
+    }
+    #achievements-description > i {
+        display: block;
+    }
+    #achievements-details-stats-table {
+        display: flex;
+        width: 100%;
+        justify-content: space-evenly;
+        align-items: flex-end;
+        > div {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            > div:nth-child(1) {
+                font-size: 11px;
+                margin-block-end: 3px;
+            }
+        }
+    }
+    #achievements-tiers-section {
+        .final-leaderboard-top-item {
+            width: initial;
+            height: initial;
+            padding: 6px;
+            &.rank-0 {
+                color: white;
+            }
+            .material-symbols-outlined {
+                font-weight: bold;
+                transform: scale(1.25);
+            }
+        }
     }
     #help {
         position: absolute;
@@ -879,9 +1002,25 @@
         #global-leaderboard {
             display: unset;
         }
-        #game-keyboard-container {
-            opacity: 0.417;
-            pointer-events: none;
+    }
+    body.showing-tournaments-panel {
+        #tournaments-panel {
+            display: unset;
+        }
+    }
+    body.showing-achievements-panel {
+        #achievements-panel {
+            display: unset;
+        }
+    }
+    body {
+        &.showing-global-leaderboard,
+        &.showing-tournaments-panel,
+        &.showing-achievements-panel {
+            #game-keyboard-container {
+                opacity: 0.417;
+                pointer-events: none;
+            }
         }
     }
     .settings-row {
@@ -957,7 +1096,7 @@
             padding-block: 1px;
             margin-block: -1px;
         }
-        > :nth-child(1) {
+        > div:nth-child(1) {
             font-size: 14px;
             font-weight: bold;
             margin-top: 2px;
@@ -968,7 +1107,7 @@
         > :nth-child(2) {
             line-height: unset;
         }
-        > .material-symbols-outlined {
+        > .asterisk {
             position: absolute;
             top: 0;
             right: 0;
@@ -976,7 +1115,7 @@
         }
     }
     .final-leaderboard-top-item.empty {
-        opacity: 0.5;
+        opacity: 0.375;
     }
     .final-leaderboard-top-item.smaller-text {
         > :nth-child(1),
@@ -984,20 +1123,34 @@
             font-size: 13px;
         }
     }
+    .final-leaderboard-top-item.rank-0 {
+        border-color: hsl(146.2deg, 58.3%, 31.2%);
+        background: hsl(146.2deg, 58.3%, 43.8%);
+    }
     .final-leaderboard-top-item.rank-1 {
         border-color: hsl(48.8deg, 83.3%, 33.3%);
         background: hsl(48.8deg, 83.3%, 50%);
     }
     .final-leaderboard-top-item.rank-2 {
-        border-color: hsl(0, 0%, 58.3%);
-        background: hsl(0, 0%, 75%);
+        border-color: hsl(207.5deg, 8.3%, 50%);
+        background: hsl(207.5deg, 8.3%, 81.2%);
     }
     .final-leaderboard-top-item.rank-3 {
-        border-color: hsl(18.8deg, 50%, 37.5%);
-        background: hsl(18.8deg, 50%, 58.3%);
+        border-color: hsl(18.8deg, 43.8%, 47.9%);
+        background: hsl(18.8deg, 60.4%, 68.8%);
     }
-    .record-indicator {
+    .record-indicator-0 {
+        color: hsl(146.2deg, 41.7%, 29.7%);
+    }
+    .record-indicator,
+    .record-indicator-1 {
         color: hsl(48.8deg, 83.3%, 25%);
+    }
+    .record-indicator-2 {
+        color: hsl(207.5deg, 12.5%, 25%);
+    }
+    .record-indicator-3 {
+        color: hsl(18.8deg, 41.7%, 29.7%);
     }
     #final-leaderboard-record-indicator {
         font-size: 11px;
@@ -1282,22 +1435,36 @@
         .final-leaderboard-top-item {
             color: white;
         }
+        .final-leaderboard-top-item.rank-0 {
+            border-color: hsl(146.2deg, 58.3%, 47.9%);
+            background: hsl(146.2deg, 58.3%, 33.3%);
+        }
         .final-leaderboard-top-item.rank-1 {
-            border-color: hsl(48.8deg, 83.3%, 50%);
+            border-color: hsl(48.8deg, 83.3%, 46.9%);
             background: hsl(48.8deg, 83.3%, 33.3%);
         }
         .final-leaderboard-top-item.rank-2 {
-            border-color: hsl(0, 0%, 66.7%);
-            background: hsl(0, 0%, 47.9%);
+            border-color: hsl(207.5deg, 8.3%, 66.7%);
+            background: hsl(207.5deg, 8.3%, 45.8%);
         }
         .final-leaderboard-top-item.rank-3 {
-            border-color: hsl(18.8deg, 50%, 50%);
-            background: hsl(18.8deg, 50%, 33.3%);
+            border-color: hsl(18.8deg, 43.8%, 54.2%);
+            background: hsl(18.8deg, 43.8%, 37.5%);
         }
-        .record-indicator {
+        .record-indicator-0 {
+            color: hsl(146.2deg, 100%, 66.7%);
+        }
+        .record-indicator,
+        .record-indicator-1 {
             color: hsl(48.8deg, 100%, 66.7%);
         }
-        .panel button:not(.letter, .key) {
+        .record-indicator-2 {
+            color: hsl(207.5deg, 12.5%, 83.3%);
+        }
+        .record-indicator-3 {
+            color: hsl(18.8, 100%, 66.7%);
+        }
+        .panel button:not(.letter, .key, .final-leaderboard-top-item) {
             border-color: hsl(0, 0%, 50%);
             color: white;
             background: hsl(0, 0%, 25%);
@@ -1369,13 +1536,13 @@
             </div>
             <div class="mobile-button-container">
                 <button class="mobile-button" id="global-leaderboard-button-2" title="Leaderboard">
-                    <span class="material-symbols-outlined">trophy</span>
+                    <span class="material-symbols-outlined">leaderboard</span>
                 </button>
                 <button class="mobile-button" id="settings-button-2" title="Settings">
                     <span class="material-symbols-outlined">settings</span>
                 </button>
                 <button class="mobile-button" id="mini-leaderboard-button-2" title="Show player progress">
-                    <span class="material-symbols-outlined">bar_chart</span>
+                    <span class="material-symbols-outlined">forum</span>
                 </button>
                 <!-- <button id="hint-button-2" title="Hint">
                     <span class="material-symbols-outlined">lightbulb</span>
@@ -1407,14 +1574,21 @@
     </div>
     <div class="info-section" id="info-section-1">
         <div id="widget-container-1">
+            <button id="achievements-panel-button" title="Journey">
+                <span class="material-symbols-outlined">footprint</span>
+            </button>
             <button id="global-leaderboard-button" title="Leaderboard">
+                <span class="material-symbols-outlined">leaderboard</span>
+            </button>
+            <button id="tournaments-panel-button" title="Tournaments">
                 <span class="material-symbols-outlined">trophy</span>
             </button>
+            <div style="flex: _1; width: 4px"></div>
             <button id="settings-button" title="Settings">
                 <span class="material-symbols-outlined">settings</span>
             </button>
             <button id="mini-leaderboard-button" title="Toggle player progress">
-                <span class="material-symbols-outlined">bar_chart</span>
+                <span class="material-symbols-outlined" style="transform: scaleY(-1) rotate(90deg) translateY(0.5px)">bar_chart</span>
             </button>
             <button id="full-screen-button" title="Toggle full-screen">
                 <span class="material-symbols-outlined">crop_free</span>
@@ -1466,27 +1640,27 @@
                                 <div style="font-size: 10px">Create private room</div>
                             </div>
                         </button>
-                        <button id="private-room-button" class="key" style="font-weight: normal; font-size: 14px; padding: 4px">
+                        <button id="start-panel-achievements-panel-button" class="key" style="font-weight: normal; font-size: 14px; padding: 4px">
                             <div style="display: flex; flex-direction: column; gap: 2px">
-                                <b style="font-size: 12px">Leaderboard</b>
-                                <div style="font-size: 10px">Daily ranking: #4</div>
+                                <b style="font-size: 12px">Journey</b>
+                                <div style="font-size: 10px">0 badges collected</div>
                             </div>
                         </button>
                     </div>
                     <div style="display: flex; gap: 12px; width: 100%">
                         <button id="start-panel-global-leaderboard-button" class="key" style="font-weight: normal; font-size: 14px; padding: 4px">
                             <div style="display: flex; flex-direction: column; gap: 2px">
+                                <b style="font-size: 12px">Leaderboard</b>
+                                <div style="font-size: 10px">Daily ranking: #4</div>
+                            </div>
+                        </button>
+                        <button id="start-panel-tournaments-panel-button" class="key" style="font-weight: normal; font-size: 14px; padding: 4px">
+                            <div style="display: flex; flex-direction: column; gap: 2px">
                                 <b style="font-size: 12px">Tournaments</b>
                                 <div style="font-size: 10px; display: flex; align-items: center; justify-content: center; gap: 2px">
                                     <span class="material-symbols-outlined" style="font-size: 1.19em; margin-inline-start: -2px">category</span>
                                     Sat 10:30pm
                                 </div>
-                            </div>
-                        </button>
-                        <button id="start-panel-global-leaderboard-button" class="key" style="font-weight: normal; font-size: 14px; padding: 4px">
-                            <div style="display: flex; flex-direction: column; gap: 2px">
-                                <b style="font-size: 12px">Achievements</b>
-                                <div style="font-size: 10px">0/45 collected</div>
                             </div>
                         </button>
                     </div>
@@ -1785,6 +1959,213 @@
         </div>
     </div>
 </div>
+<div id="tournaments-panel" class="panel">tournaments!!</div>
+<div id="achievements-panel" class="panel">
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 12px; width: 300px; height: 378px; text-align: center">
+        <div id="achievements-table" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 5px"></div>
+        <div id="achievements-stats-display" style="flex: 1; width: 100%; display: flex; gap: 12px; margin-block: 4px">
+            <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 8px">
+                <div style="font-size: 10px">Guess Distribution</div>
+                <div id="achievements-distribution-table" style="flex: 1; display: flex; flex-direction: column; justify-content: space-between">
+                    <div>
+                        <span>1</span>
+                        <span>0</span>
+                    </div>
+                    <div>
+                        <span>2</span>
+                        <span>187</span>
+                    </div>
+                    <div>
+                        <span>3</span>
+                        <span>1,098</span>
+                    </div>
+                    <div>
+                        <span>4</span>
+                        <span>1,234</span>
+                    </div>
+                    <div>
+                        <span>5</span>
+                        <span>244</span>
+                    </div>
+                    <div>
+                        <span>6</span>
+                        <span>47</span>
+                    </div>
+                    <div>
+                        <span class="material-symbols-outlined" style="font-size: 12px; transform: translate(-2px, 2px)">close</span>
+                        <span>9</span>
+                    </div>
+                </div>
+            </div>
+            <div class="divider vertical"></div>
+            <div id="achievements-stats-table" style="flex: 1; display: flex; flex-direction: column; justify-content: space-between">
+                <div>
+                    <span>Badges Collected</span>
+                    <span>13</span>
+                </div>
+                <div>
+                    <span>Highest Rarity</span>
+                    <span>Gold</span>
+                </div>
+                <div>
+                    <span>Playtime</span>
+                    <span>10h 13m</span>
+                </div>
+                <div>
+                    <span>Guesses Made</span>
+                    <span>12,345</span>
+                </div>
+                <div>
+                    <span>Wordles Solved</span>
+                    <span>3,456</span>
+                </div>
+                <div>
+                    <span>XP Earned</span>
+                    <span>4,567</span>
+                </div>
+                <div>
+                    <span>Challenges Completed</span>
+                    <span>432</span>
+                </div>
+            </div>
+        </div>
+        <div class="no-display" id="achievements-details-display" style="flex: 1; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 4px; margin-block-start: -6px">
+            <!-- This empty element forces there to be a gap at the start -->
+            <div></div>
+            <h4 style="margin-block: 0"></h4>
+            <div id="achievements-description" style="font-size: 13px; text-wrap: pretty"></div>
+            <div class="divider"></div>
+            <div id="achievements-details-stats-table">
+                <div>
+                    <div>Completed</div>
+                    <div>1 / 32</div>
+                </div>
+                <div>
+                    <div>Best Score</div>
+                    <div>28<span class="material-symbols-outlined" style="position: absolute; font-size: 11px">asterisk</span></div>
+                </div>
+                <div>
+                    <div style="margin-inline: -4px">Max Birdie Streak</div>
+                    <div>4</div>
+                </div>
+            </div>
+            <!-- <div id="achievements-details-stats-table">
+                <div>
+                    <div>Current favorite</div>
+                    <div>CRATE</div>
+                </div>
+                <div>
+                    <div>Solved</div>
+                    <div>2,962</div>
+                </div>
+                <div class="divider vertical"></div>
+                <div>
+                    <div style="margin-block-start: -0.25em">2<sup>nd</sup> favorite</div>
+                    <div>STARE</div>
+                </div>
+                <div>
+                    <div>Solved</div>
+                    <div>962</div>
+                </div>
+            </div> -->
+            <!-- <div id="achievements-details-stats-table">
+                <div>
+                    <div><span class="material-symbols-outlined" style="font-size: 18px">conveyor_belt</span></div>
+                    <div>999k</div>
+                </div>
+                <div>
+                    <div><span class="material-symbols-outlined" style="font-size: 18px">group</span></div>
+                    <div>999k</div>
+                </div>
+                <div>
+                    <div><span class="material-symbols-outlined" style="font-size: 20px">sports_score</span></div>
+                    <div>999k</div>
+                </div>
+                <div>
+                    <div><span class="material-symbols-outlined" style="font-size: 17px">swords</span></div>
+                    <div>999k</div>
+                </div>
+                <div>
+                    <div><span class="material-symbols-outlined" style="font-size: 18px">sports_golf</span></div>
+                    <div>999k</div>
+                </div>
+                <div>
+                    <div><span class="material-symbols-outlined" style="font-size: 18px">sprint</span></div>
+                    <div>999k</div>
+                </div>
+                <div>
+                    <div><span class="material-symbols-outlined" style="font-size: 18px">functions</span></div>
+                    <div>999M</div>
+                </div>
+            </div> -->
+            <!-- <div id="achievements-details-stats-table">
+                <div>
+                    <div>Current favorite partner</div>
+                    <div><b>Lorem Ipsum</b></div>
+                </div>
+                <div>
+                    <div>Completed</div>
+                    <div>17 / 64</div>
+                </div>
+                <div>
+                    <div>Best time</div>
+                    <div>0:59<span class="material-symbols-outlined" style="position: absolute; font-size: 11px">asterisk</span></div>
+                </div>
+            </div> -->
+            <!-- <div id="achievements-details-stats-table">
+                <div>
+                    <div>Current Streak</div>
+                    <div>7 <span class="material-symbols-outlined glow-red" style="font-size: 17px; position: absolute; margin-inline-start: 2px">mode_heat</span></div>
+                </div>
+                <div>
+                    <div>Max Streak</div>
+                    <div>12</div>
+                </div>
+            </div> -->
+            <div class="divider"></div>
+        </div>
+        <div id="achievements-panel-bottom" style="display: flex; gap: 6px; align-items: flex-end; width: 100%">
+            <div class="no-display" id="achievements-tiers-section" style="padding-inline-end: 22.2%">
+                <div style="display: flex; gap: 4px">
+                    <button class="final-leaderboard-top-item rank-3 empty"><span class="material-symbols-outlined">check</span></button>
+                    <button class="final-leaderboard-top-item rank-2 empty"><span class="material-symbols-outlined">check</span></button>
+                    <button class="final-leaderboard-top-item rank-1"><span class="material-symbols-outlined">check</span></button>
+                    <button class="final-leaderboard-top-item rank-0 empty"><span class="material-symbols-outlined">check</span></button>
+                </div>
+            </div>
+            <button id="achievements-panel-ok-button" style="font-weight: normal; font-size: 14px; flex: 1">Close</button>
+            <div class="no-display" id="achievements-panel-no-participation-description" style="font-size: 11px; padding-inline-start: 8px">Progress is disabled in private rooms</div>
+        </div>
+    </div>
+</div>
+<div id="stats-record-panel" class="panel">
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 6px">
+        <div id="stats-record-panel-board-display" style="display: flex; flex-direction: column; align-items: center; gap: 6px">
+            <div class="board" id="record-board" style="zoom: 0.833"></div>
+            <div id="record-info-section" style="display: flex; justify-content: space-between; width: 100%; font-size: 11px">
+                <div style="display: flex; align-items: center; gap: 4px">
+                    <span class="material-symbols-outlined" style="margin-inline-start: 2px; font-size: 100%; transform: scale(1.33)">swords</span> <span class="no-wrap" style="max-width: 144px">vs <b>Rattington</b></span>
+                </div>
+                <div id="record-info-section-date">Apr 29, 2026</div>
+            </div>
+        </div>
+        <div id="stats-record-panel-table-display" style="display: flex; flex-direction: column; align-items: center; gap: 6px"></div>
+        <div id="stats-record-panel-bottom" style="margin-block-start: 8px; display: flex; gap: 6px; align-items: flex-end; width: 100%">
+            <div class="_no-display" id="stats-record-panel-bottom-arrow-section" style="padding-inline-end: 37.5%">
+                <div style="display: flex; gap: 4px">
+                    <button><span class="material-symbols-outlined" style="transform: scale(1.5)">chevron_left</span></button>
+                    <button><span class="material-symbols-outlined" style="transform: scale(1.5)">chevron_right</span></button>
+                </div>
+            </div>
+            <button id="stats-record-panel-ok-button" style="font-weight: normal; font-size: 14px; flex: 1">Close</button>
+        </div>
+    </div>
+</div>
+<div id="mobile-additions-panel" class="panel">
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 12px; width: 332px">
+        <h3 style="font-weight: normal; margin-block: 0.5em">Stuff</h3>
+    </div>
+</div>
 <div id="help" class="panel">
     <div id="help-container">
         <div id="help-contents"></div>
@@ -1863,7 +2244,7 @@
         const APP_VERSION = 12;
 
         let urlParams = new URLSearchParams(location.search);
-        let isDev = urlParams.get("dev")?.length ? +urlParams.get("dev") !== 0 : location.href.includes("localhost") || location.href.includes("192.168");
+        let isDev = urlParams.get("dev")?.length ? +urlParams.get("dev") !== 0 : location.href.includes("localhost") || location.href.includes("192.168") || location.href.includes(":8000");
 
         let trace = (...args) => {
             let time = new Date().toISOString().split("T")[1].replace("Z", "");
@@ -1887,6 +2268,8 @@
             alertEl.classList.add("visible");
             alertEl.innerHTML = html;
         };
+        const BOT_NAME = "Rattington";
+        let isInPrivateRoom = false;
 
         let settings;
         let initializeSettings = () => {
@@ -1913,8 +2296,9 @@
             document.querySelector("#settings-button").addEventListener("click", toggleSettings);
             document.querySelector("#settings-ok-button").addEventListener("click", toggleSettings);
             document.querySelector("#settings-button-2").addEventListener("click", () => {
-                document.body.classList.remove("showing-help");
-                document.body.classList.remove("showing-global-leaderboard");
+                for (let c of ["showing-help", "showing-global-leaderboard", "showing-tournaments-panel", "showing-achievements-panel"]) {
+                    document.body.classList.remove(c);
+                }
                 toggleSettings();
             });
             let setButtonColor = (el, on, color = "green") => {
@@ -2100,7 +2484,176 @@
         let updateGlobalLeaderboardPanel;
         const GLOBAL_LEADERBOARD_PERIODS = ["day", "week"];
         const GLOBAL_LEADERBOARD_MODES = ["overall", "factory", "duo", "golf", "sprint"];
-        let initializeGlobalLeaderboard = () => {
+        let updateAchievementsPanel;
+        const ACHIEVEMENT_CATEGORIES = {
+            challenges: "challenges",
+            wordles: "wordles",
+            golf: "golf",
+            sprint: "sprint",
+            factory: "factory",
+            duo: "duo",
+            opener: "opener",
+            tournaments: "tournaments",
+            challengeRarities: "challengeRarities",
+            wordleRarities: "wordleRarities",
+            xp: "xp",
+            wordleStreak: "wordleStreak",
+            dayStreak: "dayStreak",
+            traps: "traps",
+            others: "others",
+        };
+        const STATS_CATEGORIES = {
+            // #region
+            completedTiersByCategory: "completedTiersByCategory",
+            rarestCollectedBadgeByCategory: "rarestCollectedBadgeByCategory",
+            playtime: "playtime",
+            guesses: "guesses",
+            wordlesSolved: "wordles",
+            challengesCompleted: "challengesCompleted",
+            xp: "xp",
+            guessDistribution: "guessDistribution",
+
+            modesDiscovered: "modesDiscovered",
+            modesCompleted: "modesCompleted",
+            modesWon: "modesWon",
+            modesWonWithOpener: "modesWonWithOpener",
+
+            targetsSolved: "targetsSolved",
+
+            golfSilverProgress: "golfSilverProgress",
+            golfBestScore: "golfBestScore",
+            golfGoldProgress: "golfGoldProgress",
+            golfMaxBirdieStreak: "golfMaxBirdieStreak",
+            golfMaxEagleStreak: "golfMaxEagleStreak",
+            golfJadeProgress: "golfJadeProgress",
+            golfBestScoreWithOpener: "golfBestScoreWithOpener",
+            golfMaxPinning: "golfMaxPinning",
+
+            sprintSilverProgress: "sprintSilverProgress",
+            sprintBestScore: "sprintBestScore",
+            sprintGoldProgress: "sprintGoldProgress",
+            sprintBestSlowestGuess: "sprintGoldBestSlowestGuess",
+            sprintJadeProgress: "sprintJadeProgress",
+            sprintBestScoreWithOpener: "sprintBestScoreWithOpener",
+            sprintBestSlowestGuessWithOpener: "sprintBestSlowestGuessWithOpener",
+
+            factoryExchanges: "factoryExchanges",
+            factorySilverProgress: "factorySilverProgress",
+            factoryBestScore: "factoryBestScore",
+            factoryGoldProgress: "factoryGoldProgress",
+            factoryMaxNoGreenStreak: "factoryMaxNoGreenStreak",
+            factoryJadeProgress: "factoryJadeProgress",
+
+            duoWordlesSolved: "duoWordlesSolved",
+            duoWordlesYouSolved: "duoWordlesYouSolved",
+            duoSilverProgress: "duoSilverProgress",
+            duoBestScore: "duoBestScore",
+            duoGoldProgress: "duoGoldProgress",
+            duoMaxSolveStreak: "duoMaxSolveStreak",
+            duoJadeProgressByPartner: "duoJadeProgressByPartner",
+            duoStatsByPartner: "duoStatsByPartner",
+
+            challengesByOpener: "challengesByOpener",
+            favoriteOpener: "favoriteOpener",
+            openerBronzeProgress: "openerBronzeProgress",
+            openerSilverProgress: "openerSilverProgress",
+            openerGoldThreshold: "openerGoldThreshold",
+            openerGoldProgress: "openerGoldProgress",
+            openerJadeProgress: "openerJadeProgress",
+
+            tournamentsCompleted: "tournamentsCompleted",
+            tournamentsStreak: "tournamentsStreak",
+            lastCompletedTournament: "lastCompletedTournament",
+            tournamentsMaxStreak: "tournamentsMaxStreak",
+
+            challengeRaritiesBronzeRecord: "challengeRaritiesBronzeRecord",
+            challengeRaritiesSilverRecord: "challengeRaritiesSilverRecord",
+            challengeRaritiesGoldRecord: "challengeRaritiesGoldRecord",
+            challengeRaritiesJadeRecord: "challengeRaritiesJadeRecord",
+
+            wordleRaritiesBronzeRecord: "wordleRaritiesBronzeRecord",
+            wordleRaritiesBronzeBestRecord: "wordleRaritiesBronzeBestRecord",
+            wordleRaritiesSilverRecord: "wordleRaritiesSilverRecord",
+            wordleRaritiesSilverBestRecord: "wordleRaritiesSilverBestRecord",
+            wordleRaritiesGoldRecord: "wordleRaritiesGoldRecord",
+            wordleRaritiesJadeRecord: "wordleRaritiesJadeRecord",
+            wordleRaritiesJadeBestRecord: "wordleRaritiesJadeBestRecord",
+
+            recentXP: "recentXP",
+            maxWeeklyXP: "maxWeeklyXP",
+
+            currentWordleStreak: "currentWordleStreak",
+            maxWordleStreak: "maxWordleStreak",
+            currentWordleStreakWithOpener: "currentWordleStreakWithOpener",
+            maxWordleStreakWithOpener: "maxWordleStreakWithOpener",
+
+            currentDayStreak: "currentDayStreak",
+            lastPlayedDay: "lastPlayedDay",
+            maxDayStreak: "maxDayStreak",
+
+            lostWords: "lostWords",
+            recentLoss: "recentLoss",
+            losses: "losses",
+            recentLossSilver: "recentLossSilver",
+            trapsSilverProgress: "trapsSilverProgress",
+            trapsEarliest4Green: "trapsEarliest4Green",
+            trapsGoldProgress: "trapsGoldProgress",
+            trapsGoldRecentRecord: "trapsGoldRecentRecord",
+            trapsJadeProgress: "trapsJadeProgress",
+            trapsJadeRecentRecord: "trapsJadeRecentRecord",
+            // #endregion
+        };
+        const ACHIEVEMENT_THRESHOLDS = {
+            // #region
+            [ACHIEVEMENT_CATEGORIES.challenges]: [undefined, 48, 4, 8],
+            [ACHIEVEMENT_CATEGORIES.golf]: [4, { challenges: 16, guesses: 36 }, { challenges: 32, guesses: 34 }, { challenges: 32, guesses: 34, pinning: 4 }],
+            [ACHIEVEMENT_CATEGORIES.sprint]: [4, { challenges: 16, time: 180000 }, { challenges: 32, time: 90000, timePerGuess: 4000 }, { challenges: 32, time: 75000 }],
+            [ACHIEVEMENT_CATEGORIES.factory]: [4, { challenges: 16, time: 300000 }, { challenges: 32, time: 180000, noGreenStreak: 2 }, { challenges: 32, time: 150000, noGreenStreak: 4 }],
+            [ACHIEVEMENT_CATEGORIES.duo]: [4, { challenges: 16, time: 240000 }, { challenges: 32, time: 120000 }, { challenges: 32, time: 120000 }],
+            [ACHIEVEMENT_CATEGORIES.wordles]: [144, 576, 2340, undefined],
+            [ACHIEVEMENT_CATEGORIES.wordleStreak]: [36, 72, 144, 216],
+            [ACHIEVEMENT_CATEGORIES.opener]: [8, 288, undefined, 960],
+            [ACHIEVEMENT_CATEGORIES.wordleRarities]: [4, 2, 1, 3],
+            [ACHIEVEMENT_CATEGORIES.traps]: [13, 13, 36, 108],
+            [ACHIEVEMENT_CATEGORIES.dayStreak]: [7, 14, 30, 91],
+            [ACHIEVEMENT_CATEGORIES.xp]: [126, 252, 756, 2340],
+            [ACHIEVEMENT_CATEGORIES.tournaments]: [1, 4, 12, 13],
+            [ACHIEVEMENT_CATEGORIES.challengeRarities]: [undefined, ["E", "R"], undefined, [5, 6]],
+            [ACHIEVEMENT_CATEGORIES.others]: [14, 14, 14, 14],
+            // #endregion
+        };
+
+        let selectedAchievementCategory;
+        let selectedAchievementTier;
+        let statsDataKey = (category) => category + "Stats";
+        let readStatsData = (category) => JSON.parse(localStorage.getItem(statsDataKey(category)));
+        let updateStatsData = (category, value) => {
+            if (isInPrivateRoom) {
+                return;
+            }
+            if (value === null || value === undefined) {
+                return;
+            }
+            localStorage.setItem(statsDataKey(category), JSON.stringify(value));
+        };
+        let readAndUpdateStatsData = (category, f) => updateStatsData(category, f(readStatsData(category)));
+        let statsRecordShown;
+        let statsRecordGameIndex;
+        let statsRecordDisplay;
+        let achievementsOpenerGoldThreshold = (opener) => {
+            let p = botPlay({ board: [], reportGroupsForGuess: opener });
+            p = [...p.entries()];
+            for (let n = 1; ; ++n) {
+                const INTENDED_THRESHOLD_WORDLES = 1296;
+                let x = p.reduce((a, x) => a + (x[1] >= n * ((TARGETS.length / INTENDED_THRESHOLD_WORDLES) * 1.125)), 0);
+                if (x < n) {
+                    return n;
+                }
+            }
+        };
+        window.achievementsOpenerGoldThreshold = achievementsOpenerGoldThreshold;
+        const FLAIR_HTML_BY_TIER = ["", '<span class="material-symbols-outlined" style="font-size: 100%; transform: scale(0.938) translateY(0.0234em)" title="Bronze Completionist">chess_pawn</span>', '<span class="material-symbols-outlined" style="font-size: 100%" title="Silver Completionist">chess_knight</span>', '<span class="material-symbols-outlined" style="font-size: 100%; transform: scale(1.062) translateY(0.0234em)" title="Gold Completionist">chess_queen</span>', '<span class="material-symbols-outlined icon-filled record-indicator-0 glow-green" style="font-size: 100%; transform: scale(1.062) translateY(0.0234em)" title="Jade Completionist">chess_queen</span>'];
+        let initializeGlobalPanels = () => {
             let lastFetchedGlobalLeaderboardData;
             try {
                 lastFetchedGlobalLeaderboardData = JSON.parse(localStorage.getItem("lastFetchedGlobalLeaderboardData"));
@@ -2116,19 +2669,1139 @@
             } else {
                 fetchGlobalLeaderboardData();
             }
-            let toggleGlobalLeaderboard = () => {
-                updateGlobalLeaderboardPanel();
-                document.body.classList.toggle("showing-global-leaderboard");
-                document.querySelector("#global-leaderboard-table").scrollTo(0, 0);
+
+            let statsRecordPanelArrowSectionEl = document.querySelector("#stats-record-panel-bottom-arrow-section");
+            let updateStatsRecordPanel = (shown) => {
+                let recordPanelEl = document.querySelector("#stats-record-panel");
+                if (!shown) {
+                    recordPanelEl.style.display = "";
+                    statsRecordShown = undefined;
+                    statsRecordGameIndex = undefined;
+                    statsRecordDisplay = undefined;
+                    return;
+                }
+                let record = statsRecordShown;
+                recordPanelEl.style.display = "initial";
+                for (let d of ["board", "table"]) {
+                    recordPanelEl.querySelector(`#stats-record-panel-${d}-display`).classList.toggle("no-display", d !== statsRecordDisplay);
+                }
+                statsRecordPanelArrowSectionEl.classList.toggle("no-display", statsRecordDisplay !== "board" || record.games.length === 1);
+                if (statsRecordDisplay === "table") {
+                    let w = readStatsData(STATS_CATEGORIES.favoriteOpener) || "STARE";
+                    let a = record.map(([verdict, followUps]) => [verdict, followUps.reduce((x, y) => (compareArrays([-x[1], x[0]], [-y[1], y[0]]) < 0 ? x : y), followUps[0])]).sort((a, b) => b[1][1] - a[1][1] || a[0].localeCompare(b[0]));
+                    recordPanelEl.querySelector("#stats-record-panel-table-display").innerHTML = `
+                        <div style="display: flex; gap: 4px; align-items: center; text-align: center; font-size: 11px; margin-block-end: -4px">
+                            <div style="width: 96px">Pattern</div>
+                            <div style="width: 72px">Solved</div>
+                            <div style="width: 72px">Follow-Up</div>
+                        </div>
+                        <div class="divider"></div>
+                        <div style="max-height: 228px; display: flex; flex-direction: column; gap: 6px; overflow: auto; padding-block: 6px 16px; margin-block: -6px -16px">
+                            ${a
+                                .map(
+                                    ([verdict, followUp]) => `
+                                        <div style="display: flex; gap: 4px; align-items: center; text-align: center">
+                                            <div class="guess" style="width: 96px">
+                                                ${[...w]
+                                                    .map(
+                                                        (c, i) => `
+                                                            <div class="mini letter judged ${verdict[i] === "G" ? "green" : verdict[i] === "Y" ? "yellow" : "black"}" style="margin-inline: 1px; opacity: 1">
+                                                                ${c}
+                                                            </div>
+                                                        `,
+                                                    )
+                                                    .join("")}
+                                            </div>
+                                            <div style="width: 72px">
+                                                ${followUp[1].toLocaleString("en-US")}
+                                            </div>
+                                            <div style="width: 72px">
+                                                ${followUp[0]}
+                                            </div>
+                                        </div>
+                                    `,
+                                )
+                                .join("")}
+                        </div>
+                    `;
+                    return;
+                }
+                let infoSection = document.querySelector("#record-info-section");
+                let [iconEl, gameEl] = infoSection.querySelectorAll("span");
+                iconEl.textContent = ICON_BY_MODE[record.mode];
+                let [board, game] = record.games[statsRecordGameIndex];
+                gameEl.innerHTML = record.mode === "factory" ? game + " solved" : record.mode === "duo" ? `Game ${game} w/ <b>${record.partner}</b>` : record.mode === "arena" ? `vs <b>${record.partner}</b>` : "Game " + game;
+                gameEl.title = gameEl.textContent;
+                infoSection.querySelector("#record-info-section-date").textContent = new Intl.DateTimeFormat("en-US", {
+                    month: "short",
+                    day: "numeric",
+                    year: "numeric",
+                }).format(utcToLocalTime(record.time));
+                loadBoardState(board, { boardEl: recordBoardEl, noAnimation: true });
+                statsRecordPanelArrowSectionEl.firstElementChild.children[0].disabled = statsRecordGameIndex === 0;
+                statsRecordPanelArrowSectionEl.firstElementChild.children[1].disabled = statsRecordGameIndex === record.games.length - 1;
             };
-            document.querySelector("#start-panel-global-leaderboard-button").addEventListener("click", toggleGlobalLeaderboard);
-            document.querySelector("#global-leaderboard-button").addEventListener("click", toggleGlobalLeaderboard);
+            for (let i = 0; i < 2; ++i) {
+                statsRecordPanelArrowSectionEl.firstElementChild.children[i].addEventListener("click", () => {
+                    statsRecordGameIndex = Math.min(Math.max(statsRecordGameIndex + (i || -1), 0), statsRecordShown.games.length - 1);
+                    updateStatsRecordPanel(true);
+                });
+            }
+            document.querySelector("#stats-record-panel-ok-button").addEventListener("click", () => {
+                updateStatsRecordPanel(false);
+            });
+
+            const ACHIEVEMENT_TIER_NAMES = ["—", "Bronze", "Silver", "Gold", "Jade"];
+            const ACHIEVEMENT_DISPLAY_DATA = [
+                // #region
+                {
+                    category: ACHIEVEMENT_CATEGORIES.challenges,
+                    tiers: [
+                        {
+                            label: "Challenger",
+                            description: `<i>Discover each of the <b>6</b> unique challenge modes.</i>`,
+                            icon: `<span class="material-symbols-outlined">sports_soccer</span>`,
+                        },
+                        {
+                            label: "Athlete",
+                            description: `<i>Complete <b>48</b> challenges.</i>`,
+                        },
+                        {
+                            label: "Sweep",
+                            description: `<i>Win <b>4</b> challenges in each mode (against at least one other player).</i>`,
+                            icon: `<span class="material-symbols-outlined">social_leaderboard</span>`,
+                        },
+                        {
+                            label: "All-Rounder",
+                            description: `<i style="padding-inline: 6px">Win <b>8</b> specified-opener challenges in each mode.</i>`,
+                        },
+                    ],
+                },
+                {
+                    category: ACHIEVEMENT_CATEGORIES.golf,
+                    tiers: [
+                        {
+                            label: "Methodical",
+                            description: `<i>Complete <b>4</b> Golf challenges.</i>`,
+                            icon: `<span class="material-symbols-outlined">sports_golf</span>`,
+                        },
+                        {
+                            label: "Scratch Golfer",
+                            description: `<i>Complete <b>16</b> Golf challenges, each in <b>36</b> guesses or fewer.</i>`,
+                        },
+                        {
+                            label: "Birdie Hunter",
+                            description: `<i>Complete <b>32</b> Golf challenges, each in <b>34</b> guesses or fewer, while solving <b>2</b> Wordles in a row each in <b>3</b> guesses or fewer.</i>`,
+                            icon: `<span class="material-symbols-outlined">strategy</span>`,
+                        },
+                        {
+                            label: "Green Reader",
+                            description: `<i>Complete <b>32</b> specified-opener Golf challenges, each in <b>34</b> guesses, while deploying at least one "<b>4</b>-pinning guess" (that secures a solve by next guess when <b>4</b> or more possible answers remain).</i>`,
+                        },
+                    ],
+                },
+                {
+                    category: ACHIEVEMENT_CATEGORIES.sprint,
+                    tiers: [
+                        {
+                            label: "Rapid",
+                            description: `<i>Complete <b>4</b> Sprint challenges.</i>`,
+                            icon: `<span class="material-symbols-outlined">sprint</span>`,
+                        },
+                        {
+                            label: "Blitz",
+                            description: `<i>Complete <b>16</b> Sprint challenges, each in under <b>3:00</b>.</i>`,
+                        },
+                        {
+                            label: "Bullet",
+                            description: `<i style="padding-inline: 18px">Complete <b>32</b> Sprint challenges, each in under <b>1:30</b>, while never spending <b>4</b> seconds or longer on a guess.</i>`,
+                            icon: `<span class="material-symbols-outlined">bolt_boost</span>`,
+                        },
+                        {
+                            label: "Hyper-Bullet",
+                            description: `<i>Complete <b>32</b> specified-opener Sprint challenges, each in under <b>1:15</b>, while always guessing a remaining possible answer.</i>`,
+                        },
+                    ],
+                },
+                {
+                    category: ACHIEVEMENT_CATEGORIES.factory,
+                    tiers: [
+                        {
+                            label: "Assembly",
+                            description: `<i>Complete <b>4</b> Factory challenges.</i>`,
+                            icon: `<span class="material-symbols-outlined">conveyor_belt</span>`,
+                        },
+                        {
+                            label: "Orderly Chaos",
+                            description: `<i>Complete <b>16</b> Factory challenges, each in under <b>5:00</b>.</i>`,
+                        },
+                        {
+                            label: "Derangement",
+                            description: `<i>Complete <b>32</b> Factory challenges, each in under <b>3:00</b>, while executing <b>2</b> exchanges in a row without revealing new green letters.</i>`,
+                            icon: `<i class="ri-hammer-line" style="transform: rotate(-45deg) scaleX(-1) translate(-2px, 3px)"></i>`,
+                        },
+                        {
+                            label: "Red Herring",
+                            description: `<i>Complete <b>32</b> Factory challenges, each in under <b>2:30</b>, while executing <b>4</b> exchanges in a row without revealing new green letters.</i>`,
+                        },
+                    ],
+                },
+                {
+                    category: ACHIEVEMENT_CATEGORIES.duo,
+                    tiers: [
+                        {
+                            label: "Dream Work",
+                            description: `<i>Complete <b>4</b> Duo challenges.</i>`,
+                            icon: `<span class="material-symbols-outlined">group</span>`,
+                        },
+                        {
+                            label: "Compatibility",
+                            description: `<i style="padding-inline: 6px">Complete <b>16</b> Duo challenges, each in under <b>4:00</b>.</i>`,
+                        },
+                        {
+                            label: "Harmony",
+                            description: `<i>Complete <b>32</b> Duo challenges, each in under <b>2:00</b>, while you solving <b>2</b> Wordles in a row.</i>`,
+                            icon: `<span class="material-symbols-outlined">cheer</span>`,
+                        },
+                        {
+                            label: "Dream Team",
+                            description: `<i style="padding-inline: 4px">Complete <b>32</b> Duo challenges with the same (non-<b>${BOT_NAME}</b>) partner, each in under <b>2:00</b>, while you solving <b>2</b> Wordles in a row.</i>`,
+                        },
+                    ],
+                },
+                {
+                    category: ACHIEVEMENT_CATEGORIES.wordles,
+                    tiers: [
+                        {
+                            label: "Voyager",
+                            description: `<i>Solve <b>144</b> Wordles.</i>`,
+                            icon: `<span class="material-symbols-outlined">sailing</span>`,
+                        },
+                        {
+                            label: "Quartermaster",
+                            description: `<i>Solve <b>576</b> Wordles.</i>`,
+                        },
+                        {
+                            label: "Captain Webster",
+                            description: `<i>Solve <b>2,340</b> Wordles.</i>`,
+                        },
+                        {
+                            label: "Webster's Circuit",
+                            description: `<i>Encounter and solve every Wordle in the answer pool.</i>`,
+                        },
+                    ],
+                },
+                {
+                    category: ACHIEVEMENT_CATEGORIES.wordleStreak,
+                    tiers: [
+                        {
+                            label: "Steady",
+                            description: `<i>Solve <b>36</b> Wordles in a row (without losing by running out of guesses).</i>`,
+                            icon: `<i class="ri-target-line"></i>`,
+                        },
+                        {
+                            label: "Sparkling",
+                            description: `<i>Solve <b>72</b> Wordles in a row.</i>`,
+                            icon: `<span class="material-symbols-outlined">mode_heat</span>`,
+                        },
+                        {
+                            label: "Blazing",
+                            description: `<i>Solve <b>144</b> Wordles in a row.</i>`,
+                        },
+                        {
+                            label: "Untouchable",
+                            description: `<i style="margin-inline: -2px">Solve <b>216</b> Wordles in a row with specified openers.</i>`,
+                        },
+                    ],
+                },
+                {
+                    category: ACHIEVEMENT_CATEGORIES.opener,
+                    tiers: [
+                        {
+                            label: "1. STARE",
+                            description: `<i>Use your favorite opener ("STARE") to complete <b>8</b> challenges.</i>`,
+                            icon: `<span class="material-symbols-outlined">chess_pawn</span>`,
+                        },
+                        {
+                            label: "Repertoire",
+                            description: `<i>Solve <b>288</b> Wordles opened with "STARE".</i>`,
+                            icon: `<span class="material-symbols-outlined" style="transform: rotate(-90deg)">schema</span>`,
+                        },
+                        {
+                            label: "Theoretician",
+                            description: `<i>Encounter <b>42</b> unique color patterns from opening "STARE". For each pattern, solve <b>42</b> Wordles by following up with the same word on guess <b>2</b>.</i>`,
+                        },
+                        {
+                            label: "Fischer-Webster",
+                            description: `<i>Complete <b>960</b> challenges without "STARE" being guessed at all.</i>`,
+                        },
+                    ],
+                },
+                {
+                    category: ACHIEVEMENT_CATEGORIES.wordleRarities,
+                    tiers: [
+                        {
+                            label: "Junco",
+                            description: `<i>Solve a Wordle containing <b>J</b> in <b>4</b> guesses or fewer.</i>`,
+                            icon: `<span class="material-symbols-outlined">raven</span>`,
+                        },
+                        {
+                            label: "Vulture",
+                            description: `<i>Solve a Wordle in <b>2</b> or more guesses, with only gray letters revealed except for the solving guess.</i>`,
+                        },
+                        {
+                            label: "Albatross",
+                            description: `<i>Solve a Wordle in <b>1</b> guess.</i>`,
+                        },
+                        {
+                            label: "Budgerigar",
+                            description: `<i>Solve a Wordle in <b>3</b> or more guesses that are all anagrams.</i>`,
+                        },
+                    ],
+                },
+                {
+                    category: ACHIEVEMENT_CATEGORIES.traps,
+                    tiers: [
+                        {
+                            label: "Crumbling",
+                            description: `<i>Lose <b>13</b> Wordles (by running out of guesses).</i>`,
+                            icon: `<span class="material-symbols-outlined">filter_drama</span>`,
+                        },
+                        {
+                            label: "Trapped",
+                            description: `<i>Lose <b>13</b> Wordles with the last guess revealing <b>4</b> green letters.</i>`,
+                        },
+                        {
+                            label: "Counterplay",
+                            description: `<i>Solve <b>36</b> Wordles with guess <b>3</b> revealing <b>4</b> green letters, by breaking Hard Mode afterwards.</i>`,
+                            icon: `<span class="material-symbols-outlined">wand_stars</span>`,
+                        },
+                        {
+                            label: "Prophylaxis",
+                            description: `<i>Solve <b>108</b> Wordles by avoiding a <b>4</b>-green trap with <b>6</b> or more possible answers (e.g. "_IGHT"), narrowing down the answer without guessing another word from the trap.</i>`, // spell-checker: disable-line
+                        },
+                    ],
+                },
+                {
+                    category: ACHIEVEMENT_CATEGORIES.dayStreak,
+                    tiers: [
+                        {
+                            label: "Practice",
+                            description: `<i style="padding-inline: 10px">Complete a challenge every (calendar) day for <b>7</b> days in a row.</i>`,
+                            icon: `<span class="material-symbols-outlined">calendar_month</span>`,
+                        },
+                        {
+                            label: "Devotion",
+                            description: `<i>Complete a challenge every day for <b>14</b> days in a row.</i>`,
+                        },
+                        {
+                            label: "Routine",
+                            description: `<i>Complete a challenge every day for <b>30</b> days in a row.</i>`,
+                        },
+                        {
+                            label: "Obsession",
+                            description: `<i>Complete a challenge every day for <b>91</b> days in a row.</i>`,
+                        },
+                    ],
+                },
+                {
+                    category: ACHIEVEMENT_CATEGORIES.xp,
+                    tiers: [
+                        {
+                            label: "Spike",
+                            description: `<i>Earn a total of <b>126</b> XP within any <b>7</b>-day window (calendar days).</i>`,
+                            icon: `<span class="material-symbols-outlined">stat_3</span>`,
+                        },
+                        {
+                            label: "Burst",
+                            description: `<i>Earn a total of <b>252</b> XP within any <b>7</b>-day window.</i>`,
+                        },
+                        {
+                            label: "Grind",
+                            description: `<i>Earn a total of <b>756</b> XP within any <b>7</b>-day window.</i>`,
+                        },
+                        {
+                            label: "Outdo",
+                            description: `<i>Earn a total of <b>2,340</b> XP within any <b>7</b>-day window.</i>`,
+                        },
+                    ],
+                },
+                {
+                    category: ACHIEVEMENT_CATEGORIES.tournaments,
+                    tiers: [
+                        {
+                            label: "Debut",
+                            description: `<i>Complete a weekend tournament.</i>`,
+                            icon: `<span class="material-symbols-outlined">star_shine</span>`,
+                        },
+                        {
+                            label: "Season",
+                            description: `<i>Complete <b>4</b> weekend tournaments.</i>`,
+                            icon: `<span class="material-symbols-outlined">local_activity</span>`,
+                        },
+                        {
+                            label: "Tour",
+                            description: `<i>Complete <b>12</b> weekend tournaments.</i>`,
+                        },
+                        {
+                            label: "Grand Tour",
+                            description: `<i style="padding-inline: 4px">Complete at least one weekend tournament every week for <b>13</b> weeks in a row.</i>`,
+                        },
+                    ],
+                },
+                {
+                    category: ACHIEVEMENT_CATEGORIES.challengeRarities,
+                    tiers: [
+                        {
+                            label: "Double Check",
+                            description: `<i>Complete a Golf, Sprint, or Circuit challenge using only guesses with repeated letters (e.g. "EXILE"), except when solving.</i>`,
+                            icon: `<span class="material-symbols-outlined">crossword</span>`,
+                        },
+                        {
+                            label: "Lipogram", // spell-checker: disable-line
+                            description: `<i>Complete a Golf, Sprint, or Circuit challenge without any <b>E</b> or <b>R</b> being guessed at all, except when solving.</i>`,
+                        },
+                        {
+                            label: "Daltonism",
+                            description: `<i>Complete a Golf, Sprint, or Circuit challenge by reusing all yellow and green letters, keeping yellow letters in revealed positions, except when solving.</i>`,
+                        },
+                        {
+                            label: "Procrastination",
+                            description: `<i>Complete a Golf, Sprint, or Circuit challenge by solving every Wordle in <b>5</b> or <b>6</b> guesses, while always guessing a remaining possible answer.</i>`,
+                        },
+                    ],
+                },
+                {
+                    category: ACHIEVEMENT_CATEGORIES.others,
+                    tiers: [
+                        {
+                            label: "Confetti",
+                            description: `<i>Collect all other Bronze badges.</i>`,
+                            icon: `<span class="material-symbols-outlined">celebration</span>`,
+                        },
+                        {
+                            label: "Trophies",
+                            description: `<i>Collect all other Silver badges.</i>`,
+                        },
+                        {
+                            label: "Memories",
+                            description: `<i>Collect all other Gold badges.</i>`,
+                            icon: `<span class="material-symbols-outlined">footprint</span>`,
+                        },
+                        {
+                            label: "History Book",
+                            description: `<i>Collect all other Jade badges.</i>`,
+                            icon: `<span class="material-symbols-outlined">collections_bookmark</span>`,
+                        },
+                    ],
+                },
+                // #endregion
+            ];
+            const ACHIEVEMENT_TIERS_DISPLAY_DATA_BY_CATEGORY = Object.fromEntries(ACHIEVEMENT_DISPLAY_DATA.map(({ category, tiers }) => [category, tiers]));
+            let achievementsTableEl = document.querySelector("#achievements-table");
+            for (let { category, tiers } of ACHIEVEMENT_DISPLAY_DATA) {
+                let el = achievementsTableEl.appendChild(document.createElement("button"));
+                el.id = `achievement-icon-${category}`;
+                el.classList.add("final-leaderboard-top-item");
+                el.addEventListener("click", () => {
+                    selectedAchievementCategory = selectedAchievementCategory === category ? undefined : category;
+                    selectedAchievementTier = undefined;
+                    updateAchievementsPanel();
+                });
+            }
+            let achievementsTierButtonContainerEl = document.querySelector("#achievements-tiers-section > div");
+            for (let i = 0; i < 4; ++i) {
+                achievementsTierButtonContainerEl.children[i].addEventListener("click", () => {
+                    selectedAchievementTier = i + 1;
+                    updateAchievementsPanel();
+                });
+            }
+
+            updateAchievementsPanel = () => {
+                let selectedCategoryCompletedTier;
+                let selectedTier;
+                for (let { category } of ACHIEVEMENT_DISPLAY_DATA) {
+                    let completedTier = readStatsData(STATS_CATEGORIES.rarestCollectedBadgeByCategory)?.[category] || 0;
+                    completedTier = Math.min(+settings.alwaysHardMode | (+(settings.theme !== "auto") << 1) | (+(settings.sound || settings.notifications) << 2), 4);
+                    // completedTier = Math.floor(new Math.seedrandom(321 + category)() * 4 + 0.5);
+                    // completedTier = 4; //#=#
+                    let iconTier = completedTier;
+                    if (selectedAchievementCategory === category) {
+                        selectedCategoryCompletedTier = completedTier;
+                        selectedTier = selectedAchievementTier ?? Math.min(completedTier + 1, 4);
+                        iconTier = Math.min(selectedTier, completedTier);
+                    }
+                    let iconEl = document.querySelector(`#achievement-icon-${category}`);
+                    let icon;
+                    for (let i = Math.max(iconTier - 1, 0); i >= 0; --i) {
+                        icon = ACHIEVEMENT_TIERS_DISPLAY_DATA_BY_CATEGORY[category][i].icon;
+                        if (icon) {
+                            break;
+                        }
+                    }
+                    iconEl.innerHTML = icon;
+                    for (let i = 0; i <= 3; ++i) {
+                        iconEl.classList.remove("rank-" + i);
+                    }
+                    iconEl.classList.remove("empty");
+                    iconEl.classList.remove("selected");
+                    iconEl.classList.remove("unselected");
+                    iconEl.classList.add(iconTier >= 1 ? "rank-" + (4 - iconTier) : "empty");
+                }
+
+                document.querySelector("#achievements-stats-display").classList.toggle("no-display", !!selectedAchievementCategory);
+                document.querySelector("#achievements-details-display").classList.toggle("no-display", !selectedAchievementCategory);
+                document.querySelector("#achievements-tiers-section").classList.toggle("no-display", !(selectedAchievementCategory && selectedCategoryCompletedTier > 0));
+                document.querySelector("#achievements-panel-ok-button").textContent = selectedAchievementCategory ? "Back" : "Close";
+                document.querySelector("#achievements-panel-no-participation-description").classList.toggle("no-display", selectedAchievementCategory || !isInPrivateRoom);
+                if (selectedAchievementCategory) {
+                    for (let { category } of ACHIEVEMENT_DISPLAY_DATA) {
+                        document.querySelector(`#achievement-icon-${category}`).classList.toggle("selected", category === selectedAchievementCategory);
+                        document.querySelector(`#achievement-icon-${category}`).classList.toggle("unselected", category !== selectedAchievementCategory);
+                    }
+                    let labelEl = document.querySelector("#achievements-details-display h4");
+                    for (let i = 0; i < 4; ++i) {
+                        let el = achievementsTierButtonContainerEl.children[i];
+                        el.style.visibility = i > selectedCategoryCompletedTier ? "hidden" : "";
+                        el.querySelector("span").style.visibility = i > selectedCategoryCompletedTier - 1 ? "hidden" : "";
+                        el.classList.toggle("unselected", selectedTier !== i + 1);
+                        el.classList.toggle("selected", selectedTier === i + 1);
+                        el.classList.toggle("empty", i > selectedCategoryCompletedTier - 1);
+                        el.classList.toggle(`rank-${3 - i}`, i <= selectedCategoryCompletedTier - 1);
+                        labelEl.classList.toggle(`record-indicator-${3 - i}`, i === selectedTier - 1 && selectedCategoryCompletedTier >= selectedTier);
+                    }
+                    const CHALLENGE_RARITIES_REVEAL_THRESHOLD = 7;
+                    let badgesRevealedInCurrentTier = Object.values(readStatsData(STATS_CATEGORIES.rarestCollectedBadgeByCategory) || {}).reduce((a, x) => a + (x >= selectedTier), 0);
+                    let done = selectedCategoryCompletedTier >= selectedTier;
+                    let { label, description } = (() => {
+                        switch (selectedAchievementCategory) {
+                            case ACHIEVEMENT_CATEGORIES.opener: {
+                                if (!selectedCategoryCompletedTier) {
+                                    return { label: "1. ???" };
+                                }
+                                break;
+                            }
+                            case ACHIEVEMENT_CATEGORIES.wordleRarities: {
+                                if (!selectedCategoryCompletedTier) {
+                                    return {};
+                                }
+                                break;
+                            }
+                            case ACHIEVEMENT_CATEGORIES.traps: {
+                                if (selectedCategoryCompletedTier < Math.min(2, selectedTier)) {
+                                    return {};
+                                }
+                                break;
+                            }
+                            case ACHIEVEMENT_CATEGORIES.challengeRarities: {
+                                if (!done && badgesRevealedInCurrentTier < CHALLENGE_RARITIES_REVEAL_THRESHOLD) {
+                                    return { description: `<i>(Reveal this special challenge by collecting <b>${CHALLENGE_RARITIES_REVEAL_THRESHOLD}</b> ${ACHIEVEMENT_TIER_NAMES[selectedTier]} badges.)</i>` };
+                                }
+                                break;
+                            }
+                            default: {
+                                break;
+                            }
+                        }
+                        let ans = {
+                            label: ACHIEVEMENT_TIERS_DISPLAY_DATA_BY_CATEGORY[selectedAchievementCategory][selectedTier - 1].label + (selectedCategoryCompletedTier >= selectedTier ? ` <span class="material-symbols-outlined" style="font-size: 93.8%; transform: scale(133%) translate(2px, 1px)">check_circle</span>` : ""),
+                            description: ACHIEVEMENT_TIERS_DISPLAY_DATA_BY_CATEGORY[selectedAchievementCategory][selectedTier - 1].description,
+                        };
+                        if (selectedAchievementCategory === ACHIEVEMENT_CATEGORIES.others && !selectedCategoryCompletedTier) {
+                            ans.description += '<i style="margin-block-start: 4px">(This unlocks a special flair.)</i>';
+                        }
+                        if (selectedAchievementCategory === ACHIEVEMENT_CATEGORIES.opener) {
+                            ans.label = ans.label.replace(/STARE/g, readStatsData(STATS_CATEGORIES.favoriteOpener));
+                            ans.description = ans.description.replace(/STARE/g, readStatsData(STATS_CATEGORIES.favoriteOpener)).replace(/42/g, +readStatsData(STATS_CATEGORIES.openerGoldThreshold));
+                        }
+                        return ans;
+                    })();
+                    labelEl.innerHTML = label || "???";
+                    document.querySelector("#achievements-description").innerHTML = description || "<i>???</i>";
+                    let statsTableEl = document.querySelector("#achievements-details-stats-table");
+                    statsTableEl.innerHTML = (() => {
+                        if (selectedAchievementCategory !== ACHIEVEMENT_CATEGORIES.challengeRarities && labelEl.textContent.endsWith("???")) {
+                            return "???";
+                        }
+                        // #region
+                        let threshold = ACHIEVEMENT_THRESHOLDS[selectedAchievementCategory][selectedTier - 1];
+                        let scoreHTML = (scoreData, target = undefined) => {
+                            if (scoreData === null || scoreData === undefined) {
+                                return "<div>—</div>";
+                            }
+                            let { score, completed, time, hardMode, record, display } = scoreData;
+                            if (completed === true) {
+                                score = '<span class="material-symbols-outlined" style="font-size: 17px; transform: scale(1.33)">check</span>';
+                            } else if (typeof time === "number") {
+                                score = formatTime(time, true);
+                            } else if (typeof scoreData === "number") {
+                                score = scoreData.toLocaleString("en-US");
+                            } else if (typeof scoreData !== "object") {
+                                score = scoreData;
+                            }
+                            let infoButtonId = "record-info-button-" + Math.floor(Math.random() * (1 << 30));
+                            requestAnimationFrame(() => {
+                                statsTableEl.querySelector("#" + infoButtonId)?.addEventListener("click", () => {
+                                    statsRecordShown = record;
+                                    statsRecordGameIndex = 0;
+                                    statsRecordDisplay = display || "board";
+                                    updateStatsRecordPanel(true);
+                                });
+                            });
+                            return `
+                                <div style="display: flex; justify-content: center; position: relative">
+                                    ${score}${target && score < target ? ` / ${target.toLocaleString("en-US")}` : ""}${hardMode ? '<span class="material-symbols-outlined" style="font-size: 11px; transform: translateY(-1px); margin-inline-end: -4px">asterisk</span>' : ""}${record ? `<span id="${infoButtonId}" class="material-symbols-outlined clickable" style="font-size: 17px; cursor: pointer; user-select: none; -webkit-user-select: none; opacity: 0.625; position: absolute; right: -1.25em">info</span>` : ""}
+                                </div>
+                            `;
+                        };
+                        let streakHTML = (x, hasFire) => `<div>${x.toLocaleString("en-US")}${hasFire ? ` <span class="material-symbols-outlined glow-red" style="font-size: 17px; position: absolute; margin-inline-start: 2px">mode_heat</span>` : ""}</div>`;
+                        switch (selectedAchievementCategory) {
+                            case ACHIEVEMENT_CATEGORIES.challenges: {
+                                const MODE_ORDER = ["golf", "sprint", "circuit", "arena", "factory", "duo"];
+                                let modeIcon = (mode, icon = undefined) => `
+                                    <span class="material-symbols-outlined" style="font-size: 1em; transform: scale(${mode === "circuit" ? 1.125 : mode === "arena" ? 0.938 : 1})">
+                                        ${icon || ICON_BY_MODE[mode]}
+                                    </span>
+                                `;
+                                if (selectedTier === 1) {
+                                    let s =
+                                        (readStatsData(STATS_CATEGORIES.modesDiscovered) || [])
+                                            .sort((a, b) => MODE_ORDER.indexOf(a) - MODE_ORDER.indexOf(b))
+                                            .map((m) => `<div style="font-size: 18px; margin-block: 2px -3px">${modeIcon(m)}</div>`)
+                                            .join("") || "—";
+                                    return `
+                                        <div>
+                                            <div>Discovered</div>
+                                            <div style="display: flex; gap: 2px">${s}</div>
+                                        </div>
+                                    `;
+                                } else {
+                                    let k = selectedTier === 2 ? STATS_CATEGORIES.modesCompleted : selectedTier === 3 ? STATS_CATEGORIES.modesWon : STATS_CATEGORIES.modesWonWithOpener;
+                                    let d = readStatsData(k, [selectedTier]) || {};
+                                    let a = MODE_ORDER.map((m) => [m, d[m] || 0]);
+                                    let _formatNumber = (x) => {
+                                        const L = [
+                                            [1e9, "G"],
+                                            [1e6, "M"],
+                                            [1e3, "k"],
+                                        ];
+                                        for (let [y, z] of L) {
+                                            if (x >= y * 10) {
+                                                return `${Math.floor(x / y)}${z}`;
+                                            }
+                                            if (x >= y) {
+                                                let s = Math.floor(x / (y / 10)).toString();
+                                                return `${s.slice(0, -1)}.${s.slice(-1)}${z}`;
+                                            }
+                                        }
+                                        return x.toLocaleString("en-US");
+                                    };
+                                    return `
+                                        <div>
+                                            <div>${selectedTier === 2 ? "Completed" : "Won"}</div>
+                                            ${scoreHTML(
+                                                a.reduce((a, x) => a + x[1], 0),
+                                                selectedTier === 2 && threshold,
+                                            )}
+                                        </div>
+                                        ${a
+                                            .map(
+                                                ([m, x]) => `
+                                                    <div>
+                                                        <div style="font-size: 16px">${modeIcon(m)}</div>
+                                                        <div>${_formatNumber(x)}</div>
+                                                    </div>
+                                                `,
+                                            )
+                                            .join("")}
+                                    `;
+                                }
+                            }
+                            case ACHIEVEMENT_CATEGORIES.golf: {
+                                if (selectedTier <= 2) {
+                                    return `
+                                        ${
+                                            selectedTier === 1 || !done
+                                                ? `
+                                                    <div>
+                                                        <div>Completed</div>
+                                                        ${scoreHTML((selectedTier === 1 ? readStatsData(STATS_CATEGORIES.modesCompleted)?.golf : readStatsData(STATS_CATEGORIES.golfSilverProgress)) || 0, selectedTier === 1 ? threshold : threshold.challenges)}
+                                                    </div>`
+                                                : ""
+                                        }
+                                        <div>
+                                            <div>Best Score</div>
+                                            ${scoreHTML(readStatsData(STATS_CATEGORIES.golfBestScore))}
+                                        </div>
+                                    `;
+                                } else if (selectedTier === 3) {
+                                    return `
+                                        ${
+                                            !done
+                                                ? `
+                                                    <div>
+                                                        <div>Completed</div>
+                                                        ${scoreHTML(readStatsData(STATS_CATEGORIES.golfGoldProgress) || 0, threshold.challenges)}
+                                                    </div>`
+                                                : ""
+                                        }
+                                        <div>
+                                            <div>Best Score</div>
+                                            ${scoreHTML(readStatsData(STATS_CATEGORIES.golfBestScore))}
+                                        </div>
+                                        <div>
+                                            <div>Max Birdie Streak</div>
+                                            ${scoreHTML(readStatsData(STATS_CATEGORIES.golfMaxBirdieStreak))}
+                                        </div>
+                                        ${
+                                            done
+                                                ? `
+                                                    <div>
+                                                        <div>Max Eagle Streak</div>
+                                                        ${scoreHTML(readStatsData(STATS_CATEGORIES.golfMaxEagleStreak))}
+                                                    </div>`
+                                                : ""
+                                        }
+                                    `;
+                                } else {
+                                    return `
+                                        ${
+                                            !done
+                                                ? `
+                                                    <div>
+                                                        <div>Completed</div>
+                                                        ${scoreHTML(readStatsData(STATS_CATEGORIES.golfJadeProgress) || 0, threshold.challenges)}
+                                                    </div>`
+                                                : ""
+                                        }
+                                        <div>
+                                            <div>Best Score</div>
+                                            ${scoreHTML(readStatsData(STATS_CATEGORIES.golfBestScoreWithOpener))}
+                                        </div>
+                                        <div>
+                                            <div>Max "Pinning"</div>
+                                            ${scoreHTML(readStatsData(STATS_CATEGORIES.golfMaxPinning))}
+                                        </div>
+                                    `;
+                                }
+                            }
+                            case ACHIEVEMENT_CATEGORIES.sprint: {
+                                if (selectedTier <= 2) {
+                                    return `
+                                        ${
+                                            selectedTier === 1 || !done
+                                                ? `
+                                                    <div>
+                                                        <div>Completed</div>
+                                                        ${scoreHTML((selectedTier === 1 ? readStatsData(STATS_CATEGORIES.modesCompleted)?.sprint : readStatsData(STATS_CATEGORIES.sprintSilverProgress)) || 0, selectedTier === 1 ? threshold : threshold.challenges)}
+                                                    </div>`
+                                                : ""
+                                        }
+                                        <div>
+                                            <div>Best Time</div>
+                                            ${scoreHTML(readStatsData(STATS_CATEGORIES.sprintBestScore))}
+                                        </div>
+                                    `;
+                                } else {
+                                    return `
+                                        ${
+                                            !done
+                                                ? `
+                                                    <div>
+                                                        <div>Completed</div>
+                                                        ${scoreHTML(readStatsData(selectedTier === 3 ? STATS_CATEGORIES.sprintGoldProgress : STATS_CATEGORIES.sprintJadeProgress) || 0, threshold.challenges)}
+                                                    </div>`
+                                                : ""
+                                        }
+                                        <div>
+                                            <div>Best Time</div>
+                                            ${scoreHTML(readStatsData(selectedTier === 3 ? STATS_CATEGORIES.sprintBestScore : STATS_CATEGORIES.sprintBestScoreWithOpener))}
+                                        </div>
+                                        <div>
+                                            <div style="margin-inline: -4px">Best Slowest Guess</div>
+                                            ${scoreHTML(readStatsData(selectedTier === 3 ? STATS_CATEGORIES.sprintBestSlowestGuess : STATS_CATEGORIES.sprintBestSlowestGuessWithOpener))}
+                                        </div>
+                                    `;
+                                }
+                            }
+                            case ACHIEVEMENT_CATEGORIES.factory: {
+                                if (selectedTier <= 2) {
+                                    return `
+                                        ${
+                                            selectedTier === 1 || !done
+                                                ? `
+                                                    <div>
+                                                        <div>Completed</div>
+                                                        ${scoreHTML((selectedTier === 1 ? readStatsData(STATS_CATEGORIES.modesCompleted)?.factory : readStatsData(STATS_CATEGORIES.factorySilverProgress)) || 0, selectedTier === 1 ? threshold : threshold.challenges)}
+                                                    </div>`
+                                                : ""
+                                        }
+                                        <div>
+                                            <div>Best Time</div>
+                                            ${scoreHTML(readStatsData(STATS_CATEGORIES.factoryBestScore))}
+                                        </div>
+                                    `;
+                                } else {
+                                    return `
+                                        ${
+                                            !done
+                                                ? `
+                                                    <div>
+                                                        <div>Completed</div>
+                                                        ${scoreHTML(readStatsData(selectedTier === 3 ? STATS_CATEGORIES.factoryGoldProgress : STATS_CATEGORIES.factoryJadeProgress) || 0, threshold.challenges)}
+                                                    </div>`
+                                                : ""
+                                        }
+                                        <div>
+                                            <div>Total Exchanges</div>
+                                            ${scoreHTML(readStatsData(STATS_CATEGORIES.factoryExchanges) || 0)}
+                                        </div>
+                                        <div>
+                                            <div style="margin-inline: -4px">Max No-New-Green Streak</div>
+                                            ${scoreHTML(readStatsData(STATS_CATEGORIES.factoryMaxNoGreenStreak))}
+                                        </div>
+                                    `;
+                                }
+                            }
+                            case ACHIEVEMENT_CATEGORIES.duo: {
+                                if (selectedTier <= 2) {
+                                    return `
+                                        ${
+                                            selectedTier === 1 || !done
+                                                ? `
+                                                    <div>
+                                                        <div>Completed</div>
+                                                        ${scoreHTML((selectedTier === 1 ? readStatsData(STATS_CATEGORIES.modesCompleted)?.duo : readStatsData(STATS_CATEGORIES.duoSilverProgress)) || 0, selectedTier === 1 ? threshold : threshold.challenges)}
+                                                    </div>`
+                                                : ""
+                                        }
+                                        <div>
+                                            <div>Best Time</div>
+                                            ${scoreHTML(readStatsData(STATS_CATEGORIES.duoBestScore))}
+                                        </div>
+                                    `;
+                                } else if (selectedTier === 3) {
+                                    return `
+                                        ${
+                                            !done
+                                                ? `
+                                                    <div>
+                                                        <div>Completed</div>
+                                                        ${scoreHTML(readStatsData(STATS_CATEGORIES.duoGoldProgress) || 0, threshold.challenges)}
+                                                    </div>`
+                                                : ""
+                                        }
+                                        <div>
+                                            <div>Wordles You Solved</div>
+                                            <div>${((readStatsData(STATS_CATEGORIES.duoWordlesYouSolved) / readStatsData(STATS_CATEGORIES.duoWordlesSolved)) * 100 || 0).toFixed(1)}%</div>
+                                        </div>
+                                        <div>
+                                            <div>Max Solve Streak</div>
+                                            ${scoreHTML(readStatsData(STATS_CATEGORIES.duoMaxSolveStreak))}
+                                        </div>
+                                    `;
+                                } else {
+                                    let stats = new Map(readStatsData(STATS_CATEGORIES.duoStatsByPartner) || []);
+                                    if (!done) {
+                                        let progress = readStatsData(STATS_CATEGORIES.duoJadeProgressByPartner) || [];
+                                        progress.sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+                                        return `
+                                            <div>
+                                                <div>Candidate Partner</div>
+                                                <div>${progress[0] ? `<b>${progress[0]?.[0]}</b>` : "—"}</div>
+                                            </div>
+                                            <div>
+                                                <div>Completed</div>
+                                                ${scoreHTML(progress[0]?.[1] || 0, threshold.challenges)}
+                                            </div>
+                                            <div>
+                                                <div>Best Time</div>
+                                                ${scoreHTML(stats.get(progress[0]))}
+                                            </div>
+                                        `;
+                                    } else {
+                                        let orderedStats = [...stats.entries()];
+                                        orderedStats.sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+                                        return `
+                                            <div>
+                                                <div>Favorite Partner</div>
+                                                <div><b>${orderedStats[0]?.[0]}</b></div>
+                                            </div>
+                                            <div>
+                                                <div>Total Challenges</div>
+                                                ${scoreHTML(orderedStats[0]?.[1][0])}
+                                            </div>
+                                            <div>
+                                                <div>Best Time</div>
+                                                ${scoreHTML(orderedStats[0]?.[1][1])}
+                                            </div>
+                                        `;
+                                    }
+                                }
+                            }
+                            case ACHIEVEMENT_CATEGORIES.wordles: {
+                                if (selectedTier <= 3) {
+                                    return `
+                                        <div>
+                                            <div>Solved</div>
+                                            ${scoreHTML(readStatsData(STATS_CATEGORIES.wordlesSolved) || 0, threshold)}
+                                        </div>
+                                    `;
+                                } else {
+                                    let unsolved = new Set(TARGETS);
+                                    for (let t of readStatsData(STATS_CATEGORIES.targetsSolved) || []) {
+                                        unsolved.delete(t);
+                                    }
+                                    unsolved = shuffled(unsolved, new Math.seedrandom(localTimeToUTC(new Date(), true)));
+                                    let n = unsolved.length;
+                                    if (unsolved.length > 4) {
+                                        unsolved = unsolved.slice(0, 3);
+                                        unsolved.push("…");
+                                    }
+                                    return `
+                                        <div>
+                                            <div>Remaining Unsolved</div>
+                                            <div>${done ? "0" : `${unsolved.join(", ")} (${n.toLocaleString("en-US")})`}</div>
+                                        </div>
+                                    `;
+                                }
+                            }
+                            case ACHIEVEMENT_CATEGORIES.wordleStreak: {
+                                return `
+                                    <div>
+                                        <div>Current Streak</div>
+                                        ${scoreHTML(readStatsData(selectedTier < 4 ? STATS_CATEGORIES.currentWordleStreak : STATS_CATEGORIES.currentWordleStreakWithOpener) || 0)}
+                                    </div>
+                                    <div>
+                                        <div>Max Streak</div>
+                                        ${scoreHTML(readStatsData(selectedTier < 4 ? STATS_CATEGORIES.maxWordleStreak : STATS_CATEGORIES.maxWordleStreakWithOpener) || 0, threshold)}
+                                    </div>
+                                `;
+                            }
+                            case ACHIEVEMENT_CATEGORIES.opener: {
+                                if (selectedTier === 1) {
+                                    return `
+                                        <div>
+                                            <div>Completed</div>
+                                            ${scoreHTML(readStatsData(STATS_CATEGORIES.openerBronzeProgress))}
+                                        </div>
+                                    `;
+                                } else if (selectedTier === 2) {
+                                    return `
+                                        <div>
+                                            <div>Solved</div>
+                                            ${scoreHTML(readStatsData(STATS_CATEGORIES.openerSilverProgress) || 0, threshold)}
+                                        </div>
+                                    `;
+                                } else if (selectedTier === 3) {
+                                    return `
+                                        <div>
+                                            <div>Completed Color Patterns</div>
+                                            ${scoreHTML(readStatsData(STATS_CATEGORIES.openerGoldProgress) || { score: 0, record: 4, display: "table" }, readStatsData(STATS_CATEGORIES.openerGoldThreshold) || achievementsOpenerGoldThreshold(readStatsData(STATS_CATEGORIES.favoriteOpener) || "STARE"))}
+                                        </div>
+                                    `;
+                                } else {
+                                    return `
+                                        <div>
+                                            <div>Completed</div>
+                                            ${scoreHTML(readStatsData(STATS_CATEGORIES.openerJadeProgress) || 0, threshold)}
+                                        </div>
+                                    `;
+                                }
+                            }
+                            case ACHIEVEMENT_CATEGORIES.wordleRarities: {
+                                return `
+                                    <div>
+                                        <div>Completed</div>
+                                        ${scoreHTML(readStatsData(STATS_CATEGORIES[`wordleRarities${ACHIEVEMENT_TIER_NAMES[selectedTier]}Record`]))}
+                                    </div>
+                                `;
+                            }
+                            case ACHIEVEMENT_CATEGORIES.traps: {
+                                let orderedLostWords = selectedTier === 1 ? (readStatsData(STATS_CATEGORIES.lostWords) || []).filter((x) => x[1][0] > 1).sort((a, b) => b[1][0] - a[1][0] || a[1][1] - b[1][1] || a[0].localeCompare(b[0])) : undefined;
+                                return `
+                                    <div>
+                                        <div>${selectedTier <= 2 ? "Losses" : selectedTier === 3 ? "Counterplays" : "Prophylaxes"}</div>
+                                        ${scoreHTML(readStatsData(selectedTier === 1 ? STATS_CATEGORIES.losses : selectedTier === 2 ? STATS_CATEGORIES.trapsSilverProgress : selectedTier === 3 ? STATS_CATEGORIES.trapsGoldProgress : STATS_CATEGORIES.trapsJadeProgress) || 0, threshold)}
+                                    </div>
+                                    <div>
+                                        <div>Recent ${selectedTier <= 2 ? "Loss" : selectedTier === 3 ? "Counterplay" : "Prophylaxis"}</div>
+                                        ${scoreHTML(readStatsData(selectedTier === 1 ? STATS_CATEGORIES.recentLoss : selectedTier === 1 ? STATS_CATEGORIES.recentLossSilver : selectedTier === 3 ? STATS_CATEGORIES.trapsGoldRecentRecord : STATS_CATEGORIES.trapsJadeRecentRecord))}
+                                    </div>
+                                    ${
+                                        selectedTier === 1 && orderedLostWords.length
+                                            ? `
+                                                <div>
+                                                    <div>Most Losses</div>
+                                                    <div>${orderedLostWords[0][0]} (${orderedLostWords[0][1][0].toLocaleString("en-US")})</div>
+                                                </div>
+                                            `
+                                            : ""
+                                    }
+                                    ${
+                                        selectedTier === 2
+                                            ? `
+                                                <div>
+                                                    <div>Earliest 4-Green</div>
+                                                    ${scoreHTML(readStatsData(STATS_CATEGORIES.trapsEarliest4Green))}
+                                                </div>
+                                            `
+                                            : ""
+                                    }
+                                `;
+                            }
+                            case ACHIEVEMENT_CATEGORIES.dayStreak: {
+                                return `
+                                    <div>
+                                        <div>Current Streak</div>
+                                        ${streakHTML(readStatsData(STATS_CATEGORIES.currentDayStreak) || 0, readStatsData(STATS_CATEGORIES.lastPlayedDay) || 0 >= localTimeToUTC(new Date()))}
+                                    </div>
+                                    <div>
+                                        <div>Max Streak</div>
+                                        ${scoreHTML(readStatsData(STATS_CATEGORIES.maxDayStreak) || 0, threshold)}
+                                    </div>
+                                `;
+                            }
+                            case ACHIEVEMENT_CATEGORIES.xp: {
+                                return `
+                                    <div>
+                                        <div>Current Weekly XP</div>
+                                        ${scoreHTML((readStatsData(STATS_CATEGORIES.recentXP) || []).filter((x) => x[0] >= localTimeToUTC(new Date(), true) - 7 * 86400000).reduce((a, x) => a + x[1], 0))}
+                                    </div>
+                                    <div>
+                                        <div>Max Weekly XP</div>
+                                        ${scoreHTML(readStatsData(STATS_CATEGORIES.maxWeeklyXP) || 0, threshold)}
+                                    </div>
+                                `;
+                            }
+                            case ACHIEVEMENT_CATEGORIES.tournaments: {
+                                if (selectedTier <= 3) {
+                                    return `
+                                        <div>
+                                            <div>Completed</div>
+                                            ${scoreHTML(readStatsData(STATS_CATEGORIES.tournamentsCompleted))}
+                                        </div>
+                                    `;
+                                } else {
+                                    const T0 = Date.parse("2026-10-16T00:00Z");
+                                    const P = 7 * 86400000;
+                                    let lastCompletedWeekend = Math.floor(((readStatsData(STATS_CATEGORIES.lastCompletedTournament) || 0) - T0) / P) * P + T0;
+                                    return `
+                                        <div>
+                                            <div>Current Streak</div>
+                                            ${streakHTML(readStatsData(STATS_CATEGORIES.tournamentsStreak) || 0, lastCompletedWeekend >= Date.now() - P)}
+                                        </div>
+                                        <div>
+                                            <div>Max Streak</div>
+                                            ${scoreHTML(readStatsData(STATS_CATEGORIES.tournamentsMaxStreak) || 0, threshold)}
+                                        </div>
+                                    `;
+                                }
+                            }
+                            case ACHIEVEMENT_CATEGORIES.challengeRarities: {
+                                if (!done && badgesRevealedInCurrentTier < CHALLENGE_RARITIES_REVEAL_THRESHOLD) {
+                                    return `
+                                        <div>
+                                            <div>Collected</div>
+                                            ${scoreHTML(badgesRevealedInCurrentTier, CHALLENGE_RARITIES_REVEAL_THRESHOLD)}
+                                        </div>
+                                    `;
+                                } else {
+                                    return `
+                                        <div>
+                                            <div>Completed</div>
+                                            ${scoreHTML(readStatsData(STATS_CATEGORIES[`challengeRarities${ACHIEVEMENT_TIER_NAMES[selectedTier]}Record`]))}
+                                        </div>
+                                    `;
+                                }
+                            }
+                            case ACHIEVEMENT_CATEGORIES.others: {
+                                if (!done) {
+                                    return `
+                                        <div>
+                                            <div>Collected</div>
+                                            ${scoreHTML(badgesRevealedInCurrentTier, threshold)}
+                                        </div>
+                                    `;
+                                } else {
+                                    return `
+                                        <div>
+                                            <div style="margin-block: -2px 5px">Flair Unlocked</div>
+                                            <div style="font-size: 17px; transform: scale(1.25)">${FLAIR_HTML_BY_TIER[(selectedCategoryCompletedTier, selectedTier)]}</div>
+                                        </div>
+                                    `;
+                                }
+                            }
+                            default: {
+                                console.assert(false, selectedAchievementCategory);
+                                break;
+                            }
+                        }
+                        // #endregion
+                    })();
+                    return;
+                }
+
+                let statsEls = [...document.querySelector("#achievements-stats-table").children].map((x) => x.querySelectorAll("span")[1]);
+                statsEls[0].textContent = Object.values(readStatsData(STATS_CATEGORIES.rarestCollectedBadgeByCategory) || {}).reduce((a, x) => a + x, 0);
+                statsEls[1].textContent = ACHIEVEMENT_TIER_NAMES[Math.max(...Object.values(readStatsData(STATS_CATEGORIES.rarestCollectedBadgeByCategory) || {}), 0)];
+                statsEls[2].textContent = formatPlayTime(readStatsData(STATS_CATEGORIES.playtime) || 0, true);
+                statsEls[3].textContent = (readStatsData(STATS_CATEGORIES.guesses) || 0).toLocaleString("en-US");
+                statsEls[4].textContent = (readStatsData(STATS_CATEGORIES.wordlesSolved) || 0).toLocaleString("en-US");
+                statsEls[5].textContent = (readStatsData(STATS_CATEGORIES.xp) || 0).toLocaleString("en-US");
+                statsEls[6].textContent = (readStatsData(STATS_CATEGORIES.challengesCompleted) || 0).toLocaleString("en-US");
+
+                let guessDistributionEls = [...document.querySelector("#achievements-distribution-table").children].map((x) => x.querySelectorAll("span")[1]);
+                for (let i = 0; i < 7; ++i) {
+                    guessDistributionEls[i].textContent = (readStatsData(STATS_CATEGORIES.guessDistribution)?.[i] || 0).toLocaleString("en-US");
+                }
+            };
+
+            const GLOBAL_PANELS = ["global-leaderboard", "tournaments-panel", "achievements-panel"];
+            let toggleGlobalPanel = (panel) => {
+                switch (panel) {
+                    case "global-leaderboard": {
+                        updateGlobalLeaderboardPanel();
+                        document.querySelector("#global-leaderboard-table").scrollTo(0, 0);
+                        break;
+                    }
+                    case "achievements-panel": {
+                        selectedAchievementCategory = undefined;
+                        updateAchievementsPanel();
+                        break;
+                    }
+                    default: {
+                        break;
+                    }
+                }
+                for (let p of GLOBAL_PANELS) {
+                    if (p === panel) {
+                        document.body.classList.toggle("showing-" + p);
+                    } else {
+                        document.body.classList.remove("showing-" + p);
+                        document.body.classList.remove("showing-" + p);
+                    }
+                }
+            };
+            for (let p of GLOBAL_PANELS) {
+                for (let l of [`#start-panel-${p}-button`, `#${p}-button`, `#${p}-ok-button`]) {
+                    let el = document.querySelector(l);
+                    el?.addEventListener("click", () => {
+                        if (el.id === "achievements-panel-ok-button" && selectedAchievementCategory) {
+                            selectedAchievementCategory = undefined;
+                            updateAchievementsPanel();
+                            return;
+                        }
+                        toggleGlobalPanel(p);
+                    });
+                }
+            }
             document.querySelector("#global-leaderboard-button-2").addEventListener("click", () => {
                 document.body.classList.remove("showing-help");
                 document.body.classList.remove("showing-settings");
-                toggleGlobalLeaderboard();
+                toggleGlobalPanel("achievements-panel");
+                // FIXME: This needs to toggle the mobile-additions-panel instead after that's implemented
             });
-            document.querySelector("#global-leaderboard-ok-button").addEventListener("click", toggleGlobalLeaderboard);
             for (let p of GLOBAL_LEADERBOARD_PERIODS) {
                 document.querySelector(`#global-leaderboard-${p}-button`).addEventListener("click", () => {
                     globalLeaderboardPanelSelectedPeriod = p;
@@ -2141,6 +3814,7 @@
                     updateGlobalLeaderboardPanel();
                 });
             }
+
             updateGlobalLeaderboardPanel = () => {
                 let panel = document.querySelector("#global-leaderboard");
                 panel.querySelector("h3").textContent = `${globalLeaderboardPanelSelectedPeriod === "day" ? "Daily" : "Weekly"} ${formatEventName({ mode: globalLeaderboardPanelSelectedMode })} Leaderboard`;
@@ -2172,17 +3846,6 @@
                         }
                         return `${Math.floor(t / 86400000)}d ago`;
                     };
-                    let _formatPlayTime = (t) => {
-                        if (typeof t === "string") {
-                            return t;
-                        }
-                        t = Math.max(t, 60);
-                        if (t < 3600) {
-                            let m = Math.floor(t / 60);
-                            return `${m} min`;
-                        }
-                        return `${Math.floor(t / 3600)}h ${Math.floor((t % 3600) / 60)}m`;
-                    };
                     switch (globalLeaderboardPanelSelectedMode) {
                         case "overall": {
                             return `
@@ -2192,7 +3855,7 @@
                                 </div>
                                 <div style="width: 64px">${_formatNumber(a[2])}</div>
                                 <div style="width: 64px">${_formatNumber(a[3])}</div>
-                                <div style="width: 74px">${(globalLeaderboardPanelSelectedPeriod === "day" ? _formatTimeAgo : _formatPlayTime)(a[4])}</div>
+                                <div style="width: 74px">${(globalLeaderboardPanelSelectedPeriod === "day" ? _formatTimeAgo : formatPlayTime)(a[4])}</div>
                             `;
                         }
                         case "factory": {
@@ -2294,6 +3957,64 @@
                     updateGlobalLeaderboardPanel(); // Only to update the relative times ("x minutes ago" displays)
                 }
             }, 30000);
+        };
+
+        let targetsSolvedStatsData = new Set(readStatsData(STATS_CATEGORIES.targetsSolved) || []);
+        let updateGuessStats = (madeByDuoPartner = false) => {
+            if (isInPrivateRoom) {
+                return;
+            }
+            readAndUpdateStatsData(STATS_CATEGORIES.guesses, (x) => (x || 0) + 1);
+            let solved = currentBoardState?.at(-1)?.[1] === "GGGGG";
+            let lost = currentBoardState.length === gameParams().guessLimit;
+            readAndUpdateStatsData(STATS_CATEGORIES.guessDistribution, (x) => {
+                x ||= Array(7).fill(0);
+                if (solved) {
+                    ++x[currentBoardState.length - 1];
+                    return x;
+                } else if (lost) {
+                    ++x[gameParams().guessLimit];
+                    return x;
+                }
+                return undefined;
+            });
+            if (!solved) {
+                if (lost) {
+                    updateStatsData(STATS_CATEGORIES.currentWordleStreak, 0);
+                    if (currentEvent.opener) {
+                        updateStatsData(STATS_CATEGORIES.currentWordleStreakWithOpener, 0);
+                    }
+                    readAndUpdateStatsData(STATS_CATEGORIES.losses, (x) => (x || 0) + 1);
+                    // updateStatsData(STATS_CATEGORIES.recentLoss, {  })//#=# game serialization
+                    if (currentBoardState.at(-1)[1].split("G").length - 1 === 4) {
+                        readAndUpdateStatsData(STATS_CATEGORIES.trapsSilverProgress, (x) => (x || 0) + 1);
+                    }
+                }
+                return;
+            }
+            readAndUpdateStatsData(STATS_CATEGORIES.wordlesSolved, (x) => (x || 0) + 1);
+            if (!targetsSolvedStatsData.has(target)) {
+                targetsSolvedStatsData.add(target);
+                updateStatsData(STATS_CATEGORIES.targetsSolved, [...targetsSolvedStatsData]);
+            }
+            readAndUpdateStatsData(STATS_CATEGORIES.currentWordleStreak, (x) => {
+                x = (x || 0) + 1;
+                readAndUpdateStatsData(STATS_CATEGORIES.maxWordleStreak, (y) => Math.max(y || 0, x));
+                return x;
+            });
+            if (currentEvent.opener) {
+                readAndUpdateStatsData(STATS_CATEGORIES.currentWordleStreakWithOpener, (x) => {
+                    x = (x || 0) + 1;
+                    readAndUpdateStatsData(STATS_CATEGORIES.maxWordleStreakWithOpener, (y) => Math.max(y || 0, x));
+                    return x;
+                });
+            }
+            if (currentEvent.mode === "duo") {
+                readAndUpdateStatsData(STATS_CATEGORIES.duoWordlesSolved, (x) => (x || 0) + 1);
+                if (!madeByDuoPartner) {
+                    readAndUpdateStatsData(STATS_CATEGORIES.duoWordlesYouSolved, (x) => (x || 0) + 1);
+                }
+            }
         };
 
         let playAudio = (() => {
@@ -2626,6 +4347,17 @@
             }
             return a;
         };
+        let localTimeToUTC = (t, keepDateOnly = false) => {
+            if (t instanceof Date) {
+                t = t.getTime();
+            }
+            t += new Date().getTimezoneOffset() * 60000;
+            if (keepDateOnly) {
+                t = Math.floor(t / 86400000) * 86400000;
+            }
+            return t;
+        };
+        let utcToLocalTime = (t) => t - new Date().getTimezoneOffset() * 60000;
         let target = "STYLE";
         let allowedGuesses = new Set(GUESSES.concat(TARGETS));
         let currentBoardState = [];
@@ -2684,6 +4416,7 @@
         let opponentBoardEl = document.querySelector("#opponent-board");
         let betweenDuelsPanelPlayerBoardEl = document.querySelector("#between-duels-player-board");
         let betweenDuelsPanelOpponentBoardEl = document.querySelector("#between-duels-opponent-board");
+        let recordBoardEl = document.querySelector("#record-board");
         let createBoard = (el, size) => {
             el.innerHTML = "";
             for (let i = 0; i < size; ++i) {
@@ -2705,7 +4438,7 @@
             }
         };
         let initializeGameBoard = (size) => {
-            for (let b of [playerBoardEl, opponentBoardEl, betweenDuelsPanelPlayerBoardEl, betweenDuelsPanelOpponentBoardEl]) {
+            for (let b of [playerBoardEl, opponentBoardEl, betweenDuelsPanelPlayerBoardEl, betweenDuelsPanelOpponentBoardEl, recordBoardEl]) {
                 createBoard(b, size);
             }
         };
@@ -2855,6 +4588,19 @@
                 return m + ":" + t.slice(0, -1) + (ms >= 10000 ? "" : "." + t.slice(-1));
             }
         };
+        let formatPlayTime = (t, allowZero = false) => {
+            if (typeof t === "string") {
+                return t;
+            }
+            if (!allowZero) {
+                t = Math.max(t, 60);
+            }
+            if (t < 3600) {
+                let m = Math.floor(t / 60);
+                return `${m} min`;
+            }
+            return `${Math.floor(t / 3600)}h ${Math.floor((t % 3600) / 60)}m`;
+        };
         let bannerLeftTextEl = bannerEl.querySelector("#banner-left-text");
         let bannerLeftIconEl = bannerEl.querySelector("#banner-left-icon");
         let bannerLeftInnerTextEl = bannerEl.querySelector("#banner-left-inner-text");
@@ -2968,6 +4714,7 @@
                         let v = judge(g, target);
                         let h = checkHardMode(g);
                         currentBoardState.push([g, v]);
+                        updateGuessStats(true);
                         loadBoardState(currentBoardState, { fastAnimation: gameParams().fastAnimation });
                         updateCurrentScore(v, !h, { markAsAuto: true });
                         playerTurnDueTime = Date.now() + duoGuessTimeLimit(!!currentEvent.tournament);
@@ -3204,7 +4951,7 @@
         const BACKSPACE_KEY = "1";
         let inputKey = (key) => {
             if (document.body.classList.contains("showing-panel") || document.body.classList.contains("showing-global-leaderboard")) {
-                if (document.querySelector("#start-panel").style.display !== "none") {
+                if (key === ENTER_KEY && document.querySelector("#start-panel").style.display !== "none") {
                     playButton.click();
                 }
                 return;
@@ -3244,6 +4991,7 @@
                 }
                 let verdict = judge(currentGuess, target);
                 currentBoardState.push([currentGuess, verdict]);
+                updateGuessStats();
                 currentGuess = "";
                 updateCurrentScore(verdict, !hardModeErrorHTML);
                 if (currentEvent.mode === "factory") {
@@ -3725,14 +5473,14 @@
         };
 
         initializeSettings();
-        initializeGlobalLeaderboard();
+        initializeGlobalPanels();
         initializeKeyboard();
         initializeGameBoard(6);
         showOrHideOpponentBoard(false);
         initializeChat();
         initializeMiniLeaderboard();
 
-        {
+        if (!isDev) {
             // Auto-reload if game is too old (browser loaded it from cache)
             let url = new URL(location.href);
             url.searchParams.set("probe", Math.random());
@@ -3750,8 +5498,8 @@
         };
         document.querySelector("#event-description-button").addEventListener("click", toggleHelp);
         document.querySelector("#event-description-button-2").addEventListener("click", () => {
-            document.body.classList.remove("showing-settings");
-            document.body.classList.remove("showing-global-leaderboard");
+            for (let c of ["showing-settings", "showing-global-leaderboard", "showing-tournaments-panel", "showing-achievements-panel"]) {
+            }
             toggleHelp();
         });
         document.querySelector("#help-ok-button").addEventListener("click", toggleHelp);
@@ -3777,7 +5525,7 @@
         let nicknameInput = document.querySelector("#nickname-input");
         let nicknameDisplay = document.querySelector("#nickname-display");
         let randomizeNickname = () => {
-            let p = `Solver "${generateTarget(undefined, undefined, BOT_ALLOWED_OPENERS)}"`;
+            let p = `Solver ${generateTarget(undefined, undefined, BOT_ALLOWED_OPENERS)}`;
             if (!matchMedia("(max-width: 576px)").matches) {
                 nicknameInput.focus();
                 nicknameInput.select();
@@ -3896,21 +5644,21 @@
             }
             return ans;
         };
+        const ICON_BY_MODE = {
+            factory: "conveyor_belt",
+            duo: "group",
+            arena: "swords",
+            circuit: "sports_score",
+            sprint: "sprint",
+            golf: "sports_golf",
+            welcome: "waving_hand",
+        };
         let eventIcon = (e) => {
             if (e.mode === "welcome" && e.tournament) {
                 return "trophy";
             }
-            return {
-                factory: "conveyor_belt",
-                duo: "group",
-                arena: "swords",
-                circuit: "sports_score",
-                sprint: "sprint",
-                golf: "sports_golf",
-                welcome: "waving_hand",
-            }[e.mode];
+            return ICON_BY_MODE[e.mode];
         };
-        const BOT_NAME = "Rattington";
         let currentEventToShowInfo = () => (currentEvent?.mode && !(currentEvent?.mode === "welcome" && !currentEvent.tournament) ? currentEvent : upcomingEvent) || { id: -1, mode: "welcome" };
         let showEventInfo = () => {
             let event = currentEventToShowInfo();
@@ -3960,9 +5708,9 @@
                         <p>Each player starts with a random Wordle, plus one extra Wordle shared among all players. After each guess:</p>
                         <ul class="gapped">
                             <li>If you solve your Wordle, you get a new one.</li>
-                            <li><p>Otherwise, you trade your Wordle for the extra one.
+                            <li><p>Otherwise, you exchange your Wordle for the extra one.
                                 <ul>
-                                    <li>If your original comes back to you before anyone else gets a guess in, <em><b>${BOT_NAME}</b></em>, an adventurous Wordle bot, makes a guess before the trade (but not one that would solve it or use up the last guess).</li>
+                                    <li>If your original comes back to you before anyone else gets a guess in, <em><b>${BOT_NAME}</b></em>, an adventurous Wordle bot, makes a guess before the exchange (but not one that would solve it or use up the last guess).</li>
                                 </ul>
                             </p></li>
                         </ul></p>
@@ -4073,7 +5821,9 @@
             `;
         };
         let showOrHidePanel = (panelToShow) => {
-            document.body.classList.remove("showing-global-leaderboard");
+            for (let c of ["showing-global-leaderboard", "showing-tournaments-panel", "showing-achievements-panel"]) {
+                document.body.classList.remove(c);
+            }
             let wasStartPanelShowing = !document.querySelector("#start-panel").display;
             for (let panel of ["start-panel", "customization-panel", "welcome-panel", "between-games-panel", "between-events-panel", "between-duels-panel"]) {
                 document.querySelector("#" + panel).style.display = panel === panelToShow ? "" : "none";
@@ -5438,6 +7188,7 @@
                         }
                         let v = judge(guess, target);
                         currentBoardState.push([guess, v]);
+                        updateGuessStats(true);
                         loadBoardState(currentBoardState, { fastAnimation: gameParams().fastAnimation });
                         updateCurrentScore(v, hard, { shouldPlayAudio: false, markAsAuto: true });
                         isCurrentPlayersTurn = true;
@@ -5697,6 +7448,7 @@
                         if (isInPrivateRoom || uid !== currentUid) {
                             return;
                         }
+                        readStatsData(STATS_CATEGORIES.rarestCollectedBadgeByCategory)?.[ACHIEVEMENT_CATEGORIES.challenges];
                         if (!GLOBAL_LEADERBOARD_BACKEND_URL) {
                             return;
                         }
@@ -5735,7 +7487,7 @@
                     if (currentEvent.mode === "welcome") {
                         return POST_WELCOME_DELAY / (isDev ? 2 : 1);
                     }
-                    return isDev ? 5000 : playerByUid.size === 1 ? 15000 : 20000;
+                    return isDev ? 5000 << 1 : playerByUid.size === 1 ? 15000 : 20000;
                 })();
                 upcomingEventStartTime = Date.now() + upcomingDelay;
                 if (!isUpcomingEventNewGameInCircuit && currentEvent.tournament !== upcomingEvent.tournament) {
@@ -5814,7 +7566,6 @@
             }
         });
         let startPanelBottomLabel = document.querySelector("#start-panel-bottom-label");
-        let isInPrivateRoom = false;
         let updateStartPanelUserCountLabel = () => {
             if (isInPrivateRoom) {
                 let u = joinedRoom ? totalUsers || 1 : "–";
@@ -6418,7 +8169,7 @@
                         ${scoreText2 ? `<div style="font-size: 11px">${scoreText2}</div>` : ""}
                         ${record ? `<div class="record-indicator" id="final-leaderboard-record-indicator">${record} Record</div>` : ""}
                     </div>
-                    ${hardMode ? '<span class="material-symbols-outlined">asterisk</span>' : ""}
+                    ${hardMode ? '<span class="material-symbols-outlined asterisk">asterisk</span>' : ""}
                 `;
             }
             panel.querySelector("#final-leaderboard-hard-mode-description").style.display = anyHardMode ? "" : "none";
@@ -6675,9 +8426,10 @@
                 worse: 0,
                 avoidTarget: undefined,
                 rand: Math.random,
+                reportGroupsForGuess: undefined,
                 ...options,
             };
-            let { board, hardMode, worse, avoidTarget, rand } = options;
+            let { board, hardMode, worse, avoidTarget, rand, reportGroupsForGuess } = options;
             let candidateTargets = [];
             let shuffledTargets = shuffled(board.length ? TARGETS : BOT_ALLOWED_OPENERS, rand);
             for (let t of shuffledTargets) {
@@ -6713,11 +8465,11 @@
                     continue;
                 }
                 candidateTargets.push(t);
-                if (candidateTargets.length >= 128) {
+                if (!reportGroupsForGuess && candidateTargets.length >= 128) {
                     break;
                 }
             }
-            if (candidateTargets.length <= 2) {
+            if (!reportGroupsForGuess && candidateTargets.length <= 2) {
                 return candidateTargets[0]; // May be undefined, if avoidTarget was the only sensible guess
             }
             let candidateGuesses = new Set(candidateTargets.concat());
@@ -6734,11 +8486,14 @@
                     nonHardModeGuesses.add(t);
                 }
             }
-            for (let g of candidateGuesses) {
+            for (let g of reportGroupsForGuess ? [reportGroupsForGuess] : candidateGuesses) {
                 let verdictCounts = new Map();
                 for (let t of candidateTargets) {
                     let v = judge(g, t);
                     verdictCounts.set(v, (verdictCounts.get(v) || 0) + 1);
+                }
+                if (reportGroupsForGuess) {
+                    return verdictCounts;
                 }
                 let h = 0;
                 for (let [v, c] of verdictCounts) {
@@ -6775,5 +8530,6 @@
             console.assert(false, candidateTargets, candidateGuesses, b);
             return "JAZZY";
         };
+        requestAnimationFrame(() => document.querySelector("#settings-button").click());
     })();
 </script>
