@@ -5099,7 +5099,7 @@
                     }
                     updateAllMiniLeaderboardItems();
                 } else {
-                    if (!isInPrivateRoom && !currentEvent?.tournament && upcomingEvent?.tournament) {
+                    if (!isInPrivateRoom && (!currentEvent?.tournament || currentEvent?.mode === "welcome") && upcomingEvent?.tournament) {
                         roomLeaderboardDataByPlayer = new Map();
                     }
                     currentEvent = upcomingEvent;
