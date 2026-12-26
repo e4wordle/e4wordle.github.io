@@ -5590,6 +5590,11 @@
                             let { score, solved, failed, playtime } = getShortScoreForGlobalLeaderboard(currentEvent.mode, leaderboardData.score);
                             let xp = solved + outranked;
                             let item = { score, failed, xp, playtime };
+                            if (!players.every((x) => x)) {
+                                // FIXME: Find out why this could happen; it happened at end of Golf when the only player (me) had disconnected once, and two players showed up on the final leaderboard, me (gold) and undefined (silver)
+                                console.assert(false, players);
+                                continue;
+                            }
                             if (currentEvent.mode === "duo") {
                                 item.team = players.map((p) => ({ player: p, visible: !playersWithdrawnFromGlobalLeaderboard.has(p) }));
                             } else {
