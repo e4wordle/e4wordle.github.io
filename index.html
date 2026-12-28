@@ -263,6 +263,10 @@
     .guess.failed {
         animation: 1667s Fade;
     }
+    .guess.faded {
+        opacity: 0.375;
+        filter: grayscale(0.25);
+    }
     .letter {
         opacity: 0.375;
         margin: 2px;
@@ -1161,17 +1165,17 @@
         background: hsl(18.8deg, 60.4%, 68.8%);
     }
     .record-indicator-0 {
-        color: hsl(146.2deg, 41.7%, 29.7%);
+        color: hsl(146.2deg, 41.7%, 37.5%);
     }
     .record-indicator,
     .record-indicator-1 {
-        color: hsl(48.8deg, 83.3%, 25%);
+        color: hsl(48.8deg, 83.3%, 27.2%);
     }
     .record-indicator-2 {
-        color: hsl(207.5deg, 12.5%, 25%);
+        color: hsl(207.5deg, 16.7%, 39.6%);
     }
     .record-indicator-3 {
-        color: hsl(18.8deg, 41.7%, 29.7%);
+        color: hsl(18.8deg, 41.7%, 37.5%);
     }
     #final-leaderboard-record-indicator {
         font-size: 11px;
@@ -1480,7 +1484,7 @@
             color: hsl(48.8deg, 100%, 66.7%);
         }
         .record-indicator-2 {
-            color: hsl(207.5deg, 12.5%, 83.3%);
+            color: hsl(207.5deg, 16.7%, 88.9%);
         }
         .record-indicator-3 {
             color: hsl(18.8, 100%, 66.7%);
@@ -2535,10 +2539,8 @@
             wordleRaritiesBronzeRecord: "wordleRaritiesBronzeRecord",
             wordleRaritiesBronzeBestRecord: "wordleRaritiesBronzeBestRecord",
             wordleRaritiesSilverRecord: "wordleRaritiesSilverRecord",
-            wordleRaritiesSilverBestRecord: "wordleRaritiesSilverBestRecord",
             wordleRaritiesGoldRecord: "wordleRaritiesGoldRecord",
             wordleRaritiesJadeRecord: "wordleRaritiesJadeRecord",
-            wordleRaritiesJadeBestRecord: "wordleRaritiesJadeBestRecord",
 
             recentXP: "recentXP",
             maxWeeklyXP: "maxWeeklyXP",
@@ -2577,7 +2579,7 @@
             [ACHIEVEMENT_CATEGORIES.wordleRarities]: [4, 2, 1, 3],
             [ACHIEVEMENT_CATEGORIES.traps]: [13, 13, 36, 144],
             [ACHIEVEMENT_CATEGORIES.dayStreak]: [7, 14, 30, 91],
-            [ACHIEVEMENT_CATEGORIES.xp]: [126, 252, 756, 2340],
+            [ACHIEVEMENT_CATEGORIES.xp]: [126, 252, 1008, 2340],
             [ACHIEVEMENT_CATEGORIES.tournaments]: [1, 4, 12, 13],
             [ACHIEVEMENT_CATEGORIES.challengeRarities]: [undefined, ["E", "R"], undefined, [5, 6]],
             [ACHIEVEMENT_CATEGORIES.others]: [14, 14, 14, 14],
@@ -2603,7 +2605,11 @@
             }
             localStorage.setItem(statsDataKey(category), JSON.stringify(value));
         };
-        let readAndUpdateStatsData = (category, f) => updateStatsData(category, f(readStatsData(category)));
+        let readAndUpdateStatsData = (category, f) => {
+            let x = f(readStatsData(category));
+            updateStatsData(category, x);
+            return x;
+        };
         let collectAchievementTier = (category, tier) => {
             let d = readStatsData(STATS_CATEGORIES.completedTiersByCategory) || {};
             let a = (d[category] ||= []);
@@ -2621,18 +2627,17 @@
                     ++t1;
                 }
                 if (t1 === t0) {
-                    return;
+                    // A future tier is collected. Behave as if nothing new is collected for now
+                    return undefined;
                 }
+                readAndUpdateStatsData(STATS_CATEGORIES.categoriesWithRecentCollection, (y) => {
+                    y ||= {};
+                    y[category] = t1 - t0;
+                    return y;
+                });
                 x[category] = t1;
-                try {
-                    return x;
-                } finally {
-                    readAndUpdateStatsData(STATS_CATEGORIES.categoriesWithRecentCollection, (y) => {
-                        y ||= {};
-                        y[category] = t1 - t0;
-                        return y;
-                    });
-                }
+                updateStartPanel();
+                return x;
             });
         };
         let statsRecordShown;
@@ -2737,6 +2742,10 @@
                     year: "numeric",
                 }).format(utcToLocalTime(record.time));
                 loadBoardState(board, { boardEl: recordBoardEl, noAnimation: true });
+                recordBoardEl.querySelectorAll(".guess").forEach((guessEl, i) => {
+                    guessEl.classList.toggle("highlighted", !isNaN(record.highlight) && i === record.highlight);
+                    guessEl.classList.toggle("faded", !isNaN(record.highlight) && i !== record.highlight);
+                });
                 statsRecordPanelArrowSectionEl.firstElementChild.children[0].disabled = statsRecordGameIndex === 0;
                 statsRecordPanelArrowSectionEl.firstElementChild.children[1].disabled = statsRecordGameIndex === record.games.length - 1;
             };
@@ -2909,7 +2918,7 @@
                         },
                         {
                             label: "Untouchable",
-                            description: `<i style="margin-inline: -2px">Solve <b>216</b> Wordles in a row with specified openers.</i>`,
+                            description: `<i style="margin-inline: -2px">Solve <b>216</b> Wordles with specified openers in a row.</i>`,
                         },
                     ],
                 },
@@ -2954,7 +2963,7 @@
                         },
                         {
                             label: "Budgerigar",
-                            description: `<i>Solve a Wordle in <b>3</b> or more guesses that are all anagrams.</i>`,
+                            description: `<i>Solve a Wordle in <b>3</b> or more guesses that are all anagrams and unique.</i>`,
                         },
                     ],
                 },
@@ -2986,20 +2995,20 @@
                     tiers: [
                         {
                             label: "Practice",
-                            description: `<i style="padding-inline: 10px">Complete a challenge every (calendar) day for <b>7</b> days in a row.</i>`,
+                            description: `<i>Complete a challenge daily for <b>7</b> days in a row (calendar days).</i>`,
                             icon: `<span class="material-symbols-outlined">calendar_month</span>`,
                         },
                         {
                             label: "Devotion",
-                            description: `<i>Complete a challenge every day for <b>14</b> days in a row.</i>`,
+                            description: `<i>Complete a challenge daily for <b>14</b> days in a row.</i>`,
                         },
                         {
                             label: "Routine",
-                            description: `<i>Complete a challenge every day for <b>30</b> days in a row.</i>`,
+                            description: `<i>Complete a challenge daily for <b>30</b> days in a row.</i>`,
                         },
                         {
                             label: "Obsession",
-                            description: `<i>Complete a challenge every day for <b>91</b> days in a row.</i>`,
+                            description: `<i>Complete a challenge daily for <b>91</b> days in a row.</i>`,
                         },
                     ],
                 },
@@ -3008,20 +3017,20 @@
                     tiers: [
                         {
                             label: "Spike",
-                            description: `<i>Earn a total of <b>126</b> XP within any <b>7</b>-day window (calendar days).</i>`,
+                            description: `<i style="padding-inline: 32px">Earn a total of <b>126</b> XP within any week (<b>7</b> consecutive calendar days).</i>`,
                             icon: `<span class="material-symbols-outlined">stat_3</span>`,
                         },
                         {
                             label: "Burst",
-                            description: `<i>Earn a total of <b>252</b> XP within any <b>7</b>-day window.</i>`,
+                            description: `<i>Earn a total of <b>252</b> XP within any week.</i>`,
                         },
                         {
                             label: "Grind",
-                            description: `<i>Earn a total of <b>756</b> XP within any <b>7</b>-day window.</i>`,
+                            description: `<i>Earn a total of <b>1,008</b> XP within any week.</i>`,
                         },
                         {
                             label: "Outdo",
-                            description: `<i>Earn a total of <b>2,340</b> XP within any <b>7</b>-day window.</i>`,
+                            description: `<i>Earn a total of <b>2,340</b> XP within any week.</i>`,
                         },
                     ],
                 },
@@ -3044,7 +3053,7 @@
                         },
                         {
                             label: "Grand Tour",
-                            description: `<i style="padding-inline: 4px">Complete at least one weekend tournament every week for <b>13</b> weeks in a row.</i>`,
+                            description: `<i>Complete at least one tournament every weekend for <b>13</b> weeks in a row.</i>`,
                         },
                     ],
                 },
@@ -3153,8 +3162,8 @@
                 for (let { category } of ACHIEVEMENT_DISPLAY_DATA) {
                     let completedTier = readStatsData(STATS_CATEGORIES.rarestCollectedBadgeByCategory)?.[category] || 0;
                     let X = +settings.alwaysHardMode | (+(settings.theme !== "auto") << 1) | (+(settings.sound || settings.notifications) << 2);
-                    if (X) {
-                        completedTier ||= X;
+                    if (X > completedTier) {
+                        completedTier = X;
                         if (completedTier > 4) {
                             completedTier = Math.floor(new Math.seedrandom(321 + category)() * 4 + 0.5);
                         }
@@ -3242,6 +3251,9 @@
                     }
                     const CHALLENGE_RARITIES_REVEAL_THRESHOLD = 7;
                     let badgesRevealedInCurrentTier = Object.values(readStatsData(STATS_CATEGORIES.rarestCollectedBadgeByCategory) || {}).reduce((a, x) => a + (x >= selectedTier), 0);
+                    if (badgesRevealedInCurrentTier >= ACHIEVEMENT_THRESHOLDS[ACHIEVEMENT_CATEGORIES.others][selectedTier]) {
+                        collectAchievementTier(ACHIEVEMENT_CATEGORIES.others, selectedTier);
+                    }
                     let done = selectedCategoryCompletedTier >= selectedTier;
                     let { label, description } = (() => {
                         switch (selectedAchievementCategory) {
@@ -3278,7 +3290,7 @@
                             description: ACHIEVEMENT_TIERS_DISPLAY_DATA_BY_CATEGORY[selectedAchievementCategory][selectedTier - 1].description,
                         };
                         if (selectedAchievementCategory === ACHIEVEMENT_CATEGORIES.others && !selectedCategoryCompletedTier) {
-                            ans.description += '<i style="margin-block-start: 4px">(This unlocks a special flair.)</i>';
+                            ans.description += '<i>(This unlocks a special flair.)</i>';
                         }
                         if (selectedAchievementCategory === ACHIEVEMENT_CATEGORIES.opener) {
                             ans.label = ans.label.replace(/STARE/g, favoriteOpenerStatsData);
@@ -3520,12 +3532,13 @@
                                                         <div>Completed</div>
                                                         ${scoreHTML(readStatsData(selectedTier === 3 ? STATS_CATEGORIES.factoryGoldProgress : STATS_CATEGORIES.factoryJadeProgress) || 0, threshold.challenges)}
                                                     </div>`
-                                                : ""
+                                                : `
+                                                    <div>
+                                                        <div>Total Exchanges</div>
+                                                        ${scoreHTML(readStatsData(STATS_CATEGORIES.factoryExchanges) || 0)}
+                                                    </div>
+                                                `
                                         }
-                                        <div>
-                                            <div>Total Exchanges</div>
-                                            ${scoreHTML(readStatsData(STATS_CATEGORIES.factoryExchanges) || 0)}
-                                        </div>
                                         <div>
                                             <div style="margin-inline: -4px">Max No-New-Green Streak</div>
                                             ${scoreHTML(readStatsData(STATS_CATEGORIES.factoryMaxNoGreenStreak))}
@@ -3677,7 +3690,7 @@
                                 } else {
                                     let b = [];
                                     for (let [o, c] of Object.entries(readStatsData(STATS_CATEGORIES.challengesByOpener) || {})) {
-                                        if (compareArrays(b, [c, o]) > 0) {
+                                        if (o !== favoriteOpenerStatsData && compareArrays(b, [c, o]) > 0) {
                                             b = [c, o];
                                         }
                                     }
@@ -3710,7 +3723,7 @@
                                     </div>
                                     <div>
                                         <div>Recent ${selectedTier <= 2 ? "Loss" : selectedTier === 3 ? "Counterplay" : "Prophylaxis"}</div>
-                                        ${scoreHTML(readStatsData(selectedTier === 1 ? STATS_CATEGORIES.recentLoss : selectedTier === 1 ? STATS_CATEGORIES.recentLossSilver : selectedTier === 3 ? STATS_CATEGORIES.trapsGoldRecentRecord : STATS_CATEGORIES.trapsJadeRecentRecord))}
+                                        ${scoreHTML(readStatsData(selectedTier === 1 ? STATS_CATEGORIES.recentLoss : selectedTier === 2 ? STATS_CATEGORIES.recentLossSilver : selectedTier === 3 ? STATS_CATEGORIES.trapsGoldRecentRecord : STATS_CATEGORIES.trapsJadeRecentRecord))}
                                     </div>
                                     ${
                                         selectedTier === 1 && orderedLostWords.length
@@ -3828,8 +3841,11 @@
 
                 let statsEls = [...document.querySelector("#achievements-stats-table").children].map((x) => x.querySelectorAll("span")[1]);
                 statsEls[0].textContent = Object.values(readStatsData(STATS_CATEGORIES.rarestCollectedBadgeByCategory) || {}).reduce((a, x) => a + x, 0);
-                let rarestTier = Math.max(...Object.values(readStatsData(STATS_CATEGORIES.rarestCollectedBadgeByCategory) || {}), 0);
+                let rarestTier = Math.max(...Object.entries(readStatsData(STATS_CATEGORIES.rarestCollectedBadgeByCategory) || {}).map(([c, t]) => t - (recentlyCollectedCategories[c] || 0)), 0);
                 statsEls[1].textContent = ACHIEVEMENT_TIER_NAMES[rarestTier];
+                for (let i = 1; i <= 4; ++i) {
+                    statsEls[1].classList.toggle(`record-indicator-${4 - i}`, i === rarestTier);
+                }
                 statsEls[2].textContent = formatPlayTime(readStatsData(STATS_CATEGORIES.playtime) || 0, true);
                 statsEls[3].textContent = (readStatsData(STATS_CATEGORIES.guesses) || 0).toLocaleString("en-US");
                 statsEls[4].textContent = (readStatsData(STATS_CATEGORIES.wordlesSolved) || 0).toLocaleString("en-US");
@@ -4064,14 +4080,37 @@
         ]);
         const FOUR_GREEN_TRAP_TARGETS = new Map([...FOUR_GREEN_TRAPS.entries()].map(([k, v]) => v.map((w) => [w, k])).flat());
         let favoriteOpenerStatsData = readStatsData(STATS_CATEGORIES.favoriteOpener) || "STARE";
-        let targetsSolvedStatsData = new Set(readStatsData(STATS_CATEGORIES.targetsSolved) || []);
+        let targetSet = new Set(TARGETS);
+        let targetsSolvedStatsData = new Set((readStatsData(STATS_CATEGORIES.targetsSolved) || []).filter((t) => targetSet.has(t)));
+        let currentEventGameRecords;
+        let currentEventBirdieStreak;
+        let currentEventEagleStreak;
+        let currentFactoryNoNewGreenStreak;
+        let currentFactoryMaxNoNewGreenStreak;
+        let currentEventMaxPinning;
+        let initializeGameRecords = () => {
+            currentEventGameRecords = [];
+            currentEventBirdieStreak = 0;
+            currentEventEagleStreak = 0;
+            currentEventMaxPinning = 0;
+            if (currentEvent.mode === "factory") {
+                currentFactoryNoNewGreenStreak = 0;
+                currentFactoryMaxNoNewGreenStreak = 0;
+            }
+        };
+        let getStatsRecordTimestamp = () => localTimeToUTC(new Date(), true);
+        let getPrevGameRecords = (games = 1) => ({
+            time: getStatsRecordTimestamp(),
+            mode: currentEvent.mode,
+            games: JSON.parse(JSON.stringify((currentEvent.mode === "factory" ? currentEventGameRecords.filter(([b]) => b.at(-1)[1] === "GGGGG") : currentEventGameRecords).slice(-games))),
+        });
         let updateGuessStats = (madeByDuoPartner = false) => {
             if (isInPrivateRoom) {
                 return;
             }
             readAndUpdateStatsData(STATS_CATEGORIES.guesses, (x) => (x || 0) + 1);
             let solved = currentBoardState?.at(-1)?.[1] === "GGGGG";
-            let lost = currentBoardState.length === gameParams().guessLimit;
+            let lost = !solved && currentBoardState.length === gameParams().guessLimit;
             readAndUpdateStatsData(STATS_CATEGORIES.guessDistribution, (x) => {
                 x ||= Array(7).fill(0);
                 if (solved) {
@@ -4083,32 +4122,81 @@
                 }
                 return undefined;
             });
+            if (currentEvent.mode === "factory") {
+                currentEventGameRecords.push([JSON.parse(JSON.stringify(currentBoardState)), currentGameIndex + solved]);
+                if (!lost && !solved) {
+                    readAndUpdateStatsData(STATS_CATEGORIES.factoryExchanges, (x) => (x || 0) + 1);
+                    let exchangeHasNoNewGreens = (() => {
+                        for (let i = 0; i < 5; ++i) {
+                            if (currentBoardState.at(-1)[1][i] !== "G") {
+                                continue;
+                            }
+                            let ok = false;
+                            for (let j = 0; j < currentBoardState.length - 1; ++j) {
+                                ok ||= currentBoardState[j][1][i] === "G";
+                            }
+                            if (!ok) {
+                                return false;
+                            }
+                        }
+                        return true;
+                    })();
+                    if (!exchangeHasNoNewGreens) {
+                        currentFactoryNoNewGreenStreak = 0;
+                    } else {
+                        ++currentFactoryNoNewGreenStreak;
+                        currentFactoryMaxNoNewGreenStreak = Math.max(currentFactoryMaxNoNewGreenStreak, currentFactoryNoNewGreenStreak);
+                        readAndUpdateStatsData(STATS_CATEGORIES.factoryMaxNoGreenStreak, (x) => {
+                            if (x?.score > currentFactoryNoNewGreenStreak) {
+                                return undefined;
+                            }
+                            let games = [];
+                            for (let i = currentEventGameRecords.length - 1; i >= 0; --i) {
+                                let g = currentEventGameRecords[i];
+                                if (g[0].length === gameParams().guessLimit || g[0].at(-1)[1] === "GGGGG") {
+                                    continue;
+                                }
+                                games.unshift(g);
+                                if (games.length === currentFactoryNoNewGreenStreak) {
+                                    break;
+                                }
+                            }
+                            return {
+                                score: currentFactoryNoNewGreenStreak,
+                                record: {
+                                    time: getStatsRecordTimestamp(),
+                                    mode: "factory",
+                                    games,
+                                },
+                            };
+                        });
+                    }
+                }
+            } else if (solved || lost) {
+                currentEventGameRecords.push([JSON.parse(JSON.stringify(currentBoardState)), currentGameIndex + 1]);
+            }
             if (lost) {
+                currentEventBirdieStreak = 0;
+                currentEventEagleStreak = 0;
                 updateStatsData(STATS_CATEGORIES.currentWordleStreak, 0);
                 if (currentEvent.opener) {
                     updateStatsData(STATS_CATEGORIES.currentWordleStreakWithOpener, 0);
                 }
-                readAndUpdateStatsData(STATS_CATEGORIES.losses, (x) => {
-                    x = (x || 0) + 1;
-                    try {
-                        return x;
-                    } finally {
-                        if (x >= ACHIEVEMENT_THRESHOLDS[ACHIEVEMENT_CATEGORIES.traps][0]) {
-                            collectAchievementTier(ACHIEVEMENT_CATEGORIES.traps, 1);
-                        }
-                    }
-                });
-                // updateStatsData(STATS_CATEGORIES.recentLoss, {  })//#=# game serialization
+                if (readAndUpdateStatsData(STATS_CATEGORIES.losses, (x) => (x = (x || 0) + 1)) >= ACHIEVEMENT_THRESHOLDS[ACHIEVEMENT_CATEGORIES.traps][0]) {
+                    collectAchievementTier(ACHIEVEMENT_CATEGORIES.traps, 1);
+                }
+                updateStatsData(STATS_CATEGORIES.recentLoss, { score: target, record: getPrevGameRecords() });
                 if (currentBoardState.at(-1)[1].split("G").length - 1 === 4) {
-                    readAndUpdateStatsData(STATS_CATEGORIES.trapsSilverProgress, (x) => {
-                        x = (x || 0) + 1;
-                        try {
-                            return x;
-                        } finally {
-                            if (x >= ACHIEVEMENT_THRESHOLDS[ACHIEVEMENT_CATEGORIES.traps][1]) {
-                                collectAchievementTier(ACHIEVEMENT_CATEGORIES.traps, 2);
-                            }
+                    if (readAndUpdateStatsData(STATS_CATEGORIES.trapsSilverProgress, (x) => (x = (x || 0) + 1)) >= ACHIEVEMENT_THRESHOLDS[ACHIEVEMENT_CATEGORIES.traps][1]) {
+                        collectAchievementTier(ACHIEVEMENT_CATEGORIES.traps, 2);
+                    }
+                    updateStatsData(STATS_CATEGORIES.recentLossSilver, { score: target, record: getPrevGameRecords() });
+                    let earliest4Green = currentBoardState.findIndex(([g, v]) => v.split("G").length - 1 === 4) + 1;
+                    readAndUpdateStatsData(STATS_CATEGORIES.trapsEarliest4Green, (x) => {
+                        if (x?.score < earliest4Green) {
+                            return undefined;
                         }
+                        return { score: earliest4Green, record: getPrevGameRecords() };
                     });
                 }
                 return;
@@ -4116,40 +4204,44 @@
             if (!solved) {
                 return;
             }
-            readAndUpdateStatsData(STATS_CATEGORIES.wordlesSolved, (x) => (x || 0) + 1);
-            if (!targetsSolvedStatsData.has(target)) {
-                targetsSolvedStatsData.add(target);
-                updateStatsData(STATS_CATEGORIES.targetsSolved, [...targetsSolvedStatsData]);
-            }
-            readAndUpdateStatsData(STATS_CATEGORIES.currentWordleStreak, (x) => {
-                x = (x || 0) + 1;
-                readAndUpdateStatsData(STATS_CATEGORIES.maxWordleStreak, (y) => Math.max(y || 0, x));
-                return x;
-            });
-            readAndUpdateStatsData(STATS_CATEGORIES.wordlesByOpener, (x) => {
-                x ||= {};
-                let o = currentBoardState[0][0];
-                x[o] = (x[o] || 0) + 1;
-                return x;
-            });
-            let openerGoldThresholdStatsData = readStatsData(STATS_CATEGORIES.openerGoldThreshold);
-            if (currentBoardState.length > 1 && currentBoardState[0][0] === favoriteOpenerStatsData && openerGoldThresholdStatsData) {
-                readAndUpdateStatsData(STATS_CATEGORIES.openerGoldProgress, (x) => {
-                    x ||= { score: 0, record: {}, display: "table" };
-                    let followUps = (x.record[currentBoardState[0][1]] ||= {});
-                    followUps[currentBoardState[1][0]] = (followUps[currentBoardState[1][0]] || 0) + 1;
-                    x.score = Object.values(x.record)
-                        .map((y) => Math.max(...Object.values(y)) >= openerGoldThresholdStatsData)
-                        .reduce((a, y) => a + y, 0);
-                    return x;
-                });
-            }
-            if (currentEvent.opener) {
-                readAndUpdateStatsData(STATS_CATEGORIES.currentWordleStreakWithOpener, (x) => {
-                    x = (x || 0) + 1;
-                    readAndUpdateStatsData(STATS_CATEGORIES.maxWordleStreakWithOpener, (y) => Math.max(y || 0, x));
-                    return x;
-                });
+            currentEventBirdieStreak = currentBoardState.length <= 3 ? currentEventBirdieStreak + 1 : 0;
+            currentEventEagleStreak = currentBoardState.length <= 2 ? currentEventEagleStreak + 1 : 0;
+            readAndUpdateStatsData(STATS_CATEGORIES.golfMaxBirdieStreak, (x) => (x?.score > currentEventBirdieStreak ? undefined : { score: currentEventBirdieStreak, record: getPrevGameRecords(currentEventBirdieStreak) }));
+            readAndUpdateStatsData(STATS_CATEGORIES.golfMaxEagleStreak, (x) => (x?.score > currentEventEagleStreak ? undefined : { score: currentEventEagleStreak, record: getPrevGameRecords(currentEventEagleStreak) }));
+            let { pinning, pinningGuess } = (() => {
+                let checkAllSingularGroups = (groups) => {
+                    for (let [v, t] of groups) {
+                        if (t.length !== 1) {
+                            return undefined;
+                        }
+                    }
+                    return groups.size;
+                };
+                if (madeByDuoPartner || currentBoardState.length < 3) {
+                    return {};
+                }
+                // Pinning can only occur either on the last guess (solving guess) or the guess before
+                let pinning = checkAllSingularGroups(botPlay({ board: currentBoardState.slice(0, -1), reportGroupsForGuess: currentBoardState.at(-1)[0] }));
+                if (!pinning) {
+                    // Solving guess wasn't even pinned
+                    return {};
+                }
+                if (pinning > 1) {
+                    return { pinning, pinningGuess: currentBoardState.length - 1 };
+                }
+                pinning = checkAllSingularGroups(botPlay({ board: currentBoardState.slice(0, -2), reportGroupsForGuess: currentBoardState.at(-2)[0] }));
+                return pinning > 1 && { pinning, pinningGuess: currentBoardState.length - 2 };
+            })();
+            if (pinning > 1) {
+                currentEventMaxPinning = Math.max(currentEventMaxPinning, pinning);
+                readAndUpdateStatsData(STATS_CATEGORIES.golfMaxPinning, (x) =>
+                    x?.score > pinning
+                        ? undefined
+                        : {
+                              score: pinning,
+                              record: { ...getPrevGameRecords(), highlight: pinningGuess },
+                          },
+                );
             }
             if (currentEvent.mode === "duo") {
                 readAndUpdateStatsData(STATS_CATEGORIES.duoWordlesSolved, (x) => (x || 0) + 1);
@@ -4157,8 +4249,77 @@
                     readAndUpdateStatsData(STATS_CATEGORIES.duoWordlesYouSolved, (x) => (x || 0) + 1);
                 }
             }
+            let wordlesSolved = readAndUpdateStatsData(STATS_CATEGORIES.wordlesSolved, (x) => (x || 0) + 1);
+            for (let i = 0; i < 3; ++i) {
+                if (wordlesSolved < ACHIEVEMENT_THRESHOLDS[ACHIEVEMENT_CATEGORIES.wordles][i]) {
+                    break;
+                }
+                collectAchievementTier(ACHIEVEMENT_CATEGORIES.wordles, i + 1);
+            }
+            if (!targetsSolvedStatsData.has(target)) {
+                targetsSolvedStatsData.add(target);
+                updateStatsData(STATS_CATEGORIES.targetsSolved, [...targetsSolvedStatsData]);
+                if (targetsSolvedStatsData.size === TARGETS.length) {
+                    collectAchievementTier(ACHIEVEMENT_CATEGORIES.wordles, 4);
+                }
+            }
+            let streak = readAndUpdateStatsData(STATS_CATEGORIES.currentWordleStreak, (x) => (x = (x || 0) + 1));
+            let maxStreak = readAndUpdateStatsData(STATS_CATEGORIES.maxWordleStreak, (x) => Math.max(x || 0, streak));
+            for (let i = 0; i < 3; ++i) {
+                if (maxStreak < ACHIEVEMENT_THRESHOLDS[ACHIEVEMENT_CATEGORIES.wordleStreak][i]) {
+                    break;
+                }
+                collectAchievementTier(ACHIEVEMENT_CATEGORIES.wordleStreak, i + 1);
+            }
+            if (currentEvent.opener) {
+                streak = readAndUpdateStatsData(STATS_CATEGORIES.currentWordleStreakWithOpener, (x) => (x = (x || 0) + 1));
+                if (readAndUpdateStatsData(STATS_CATEGORIES.maxWordleStreakWithOpener, (x) => Math.max(x || 0, streak)) >= ACHIEVEMENT_THRESHOLDS[ACHIEVEMENT_CATEGORIES.wordleStreak][3]) {
+                    collectAchievementTier(ACHIEVEMENT_CATEGORIES.wordleStreak, 4);
+                }
+            }
+            readAndUpdateStatsData(STATS_CATEGORIES.wordlesByOpener, (x) => {
+                x ||= {};
+                let o = currentBoardState[0][0];
+                x[o] = (x[o] || 0) + 1;
+                if (x[o] >= ACHIEVEMENT_THRESHOLDS[ACHIEVEMENT_CATEGORIES.opener][1] && o === readStatsData(STATS_CATEGORIES.favoriteOpener)) {
+                    collectAchievementTier(ACHIEVEMENT_CATEGORIES.opener, 2);
+                }
+                return x;
+            });
+            let openerGoldThresholdStatsData = readStatsData(STATS_CATEGORIES.openerGoldThreshold);
+            if (openerGoldThresholdStatsData && currentBoardState.length > 1 && currentBoardState[0][0] === favoriteOpenerStatsData) {
+                readAndUpdateStatsData(STATS_CATEGORIES.openerGoldProgress, (x) => {
+                    x ||= { score: 0, record: {}, display: "table" };
+                    let followUps = (x.record[currentBoardState[0][1]] ||= {});
+                    followUps[currentBoardState[1][0]] = (followUps[currentBoardState[1][0]] || 0) + 1;
+                    x.score = Object.values(x.record).reduce((a, y) => a + (Math.max(...Object.values(y)) >= openerGoldThresholdStatsData), 0);
+                    if (x.score >= openerGoldThresholdStatsData) {
+                        collectAchievementTier(ACHIEVEMENT_CATEGORIES.opener, 3);
+                    }
+                    return x;
+                });
+            }
+            if (!madeByDuoPartner && target.includes("J") && currentBoardState.length <= ACHIEVEMENT_THRESHOLDS[ACHIEVEMENT_CATEGORIES.wordleRarities][0]) {
+                updateStatsData(STATS_CATEGORIES.wordleRaritiesBronzeRecord, { completed: true, record: getPrevGameRecords() });
+                collectAchievementTier(ACHIEVEMENT_CATEGORIES.wordleRarities, 1);
+            }
+            if (currentBoardState.length >= ACHIEVEMENT_THRESHOLDS[ACHIEVEMENT_CATEGORIES.wordleRarities][1] && currentBoardState.every(([g, v]) => v === "BBBBB" || v === "GGGGG")) {
+                updateStatsData(STATS_CATEGORIES.wordleRaritiesSilverRecord, { completed: true, record: getPrevGameRecords() });
+                collectAchievementTier(ACHIEVEMENT_CATEGORIES.wordleRarities, 2);
+            }
+            if (!madeByDuoPartner && currentBoardState.length === 1) {
+                updateStatsData(STATS_CATEGORIES.wordleRaritiesGoldRecord, { completed: true, record: getPrevGameRecords() });
+                collectAchievementTier(ACHIEVEMENT_CATEGORIES.wordleRarities, 3);
+            }
+            if (currentBoardState.length >= ACHIEVEMENT_THRESHOLDS[ACHIEVEMENT_CATEGORIES.wordleRarities][3] && currentBoardState.every(([g]) => [...g].sort().join("") === [...currentBoardState.at(-1)[0]].sort().join("")) && new Set(currentBoardState.map(([g]) => g)).size === currentBoardState.length) {
+                updateStatsData(STATS_CATEGORIES.wordleRaritiesJadeRecord, { completed: true, record: getPrevGameRecords() });
+                collectAchievementTier(ACHIEVEMENT_CATEGORIES.wordleRarities, 4);
+            }
             if (currentBoardState.length > 4 && currentBoardState[2][1].split("G").length - 1 === 4 && (checkHardMode(currentBoardState[3][0], currentBoardState.slice(0, 3)) || (currentBoardState.length > 5 && checkHardMode(currentBoardState[4][0], currentBoardState.slice(0, 4))))) {
-                readAndUpdateStatsData(STATS_CATEGORIES.trapsGoldProgress, (x) => (x || 0) + 1);
+                if (readAndUpdateStatsData(STATS_CATEGORIES.trapsGoldProgress, (x) => (x || 0) + 1) >= ACHIEVEMENT_THRESHOLDS[ACHIEVEMENT_CATEGORIES.traps][2]) {
+                    collectAchievementTier(ACHIEVEMENT_CATEGORIES.traps, 3);
+                }
+                updateStatsData(STATS_CATEGORIES.trapsGoldRecentRecord, { score: target, record: getPrevGameRecords() });
             }
             if (currentBoardState.length > 1 && FOUR_GREEN_TRAP_TARGETS.has(target)) {
                 (() => {
@@ -4170,16 +4331,19 @@
                     let groups = botPlay({ board: currentBoardState.slice(0, -1), reportGroupsForGuess: currentBoardState.at(-1)[0] });
                     let stillHasTrappingTargets = (() => {
                         for (let [v, t] of groups.entries()) {
-                            if (v.split("G").length - 1 === 4) {
-                                return true;
+                            if (v.split("G").length - 1 === 4 && t.some((w) => trap.includes(w))) {
+                                return t;
                             }
                         }
-                        return false;
+                        return undefined;
                     })();
                     if (stillHasTrappingTargets) {
                         return;
                     }
-                    readAndUpdateStatsData(STATS_CATEGORIES.trapsJadeProgress, (x) => (x || 0) + 1);
+                    if (readAndUpdateStatsData(STATS_CATEGORIES.trapsJadeProgress, (x) => (x || 0) + 1) >= ACHIEVEMENT_THRESHOLDS[ACHIEVEMENT_CATEGORIES.traps][3]) {
+                        collectAchievementTier(ACHIEVEMENT_CATEGORIES.traps, 4);
+                    }
+                    updateStatsData(STATS_CATEGORIES.trapsJadeRecentRecord, { score: target, record: getPrevGameRecords() });
                 })();
             }
         };
@@ -6972,6 +7136,7 @@
                     currentScore = score;
                 }
                 updateBanner();
+                initializeGameRecords();
                 if (currentEventEnded || currentEvent.mode === "welcome") {
                     showEventTransitionPanel({ playerJustEntered: true });
                     return;
@@ -7200,6 +7365,7 @@
                         lastOpponentGuessTime = Date.now();
                         playerWinningGuessPending = false;
                     }
+                    initializeGameRecords();
                 } else if (uid === currentUid) {
                     // Current player is the only user who just pressed play to started the first event
                     room.send({
@@ -7655,7 +7821,7 @@
                     if (currentEvent.mode === "welcome") {
                         return POST_WELCOME_DELAY / (isDev ? 2 : 1);
                     }
-                    return isDev ? 5000 << 1 : playerByUid.size === 1 ? 15000 : 20000;
+                    return isDev ? 5000 << 14 : playerByUid.size === 1 ? 15000 : 20000;
                 })();
                 upcomingEventStartTime = Date.now() + upcomingDelay;
                 if (!isUpcomingEventNewGameInCircuit && currentEvent.tournament !== upcomingEvent.tournament) {
@@ -8698,8 +8864,9 @@
         (() => {
             return;
             updateStatsData(STATS_CATEGORIES.categoriesWithRecentCollection, {
-                [ACHIEVEMENT_CATEGORIES.wordleRarities]: 1,
+                [ACHIEVEMENT_CATEGORIES.wordleStreak]: 1,
             });
+            updateStartPanel();
         })();
     })();
 </script>
