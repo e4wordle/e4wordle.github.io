@@ -1851,33 +1851,33 @@
     </div>
     <div class="" id="between-events-panel" style="display: none; margin: 8px -4px">
         <div class="tournament-start-related" style="width: 288px; display: flex; flex-direction: column; align-items: center; gap: 12px">
-            <div class="glow-green" id="tournament-start-title" style="color: var(--heading-foreground-color); font-weight: 600; font-size: 16px; margin-bottom: 4px"><span>"SWIFT" </span>Weekly Tournament</div>
+            <div class="glow-green" id="tournament-start-title" style="color: var(--heading-foreground-color); font-weight: 600; font-size: 16px; margin-bottom: 4px"><span>“SWIFT” </span>Weekly Tournament</div>
             <div id="tournament-start-date" style="font-size: 12px">Saturday, October 24, 10:30pm</div>
             <div style="font-size: 11px">6 challenges • Est. 30 minutes</div>
             <div id="tournament-start-agenda" style="display: flex; flex-direction: column; gap: 8px; margin-block: 4px">
                 <div style="display: flex; align-items: center; gap: 6px">
                     <span class="material-symbols-outlined">sprint</span>
-                    "SWIFT" Sprint
+                    “SWIFT” Sprint
                 </div>
                 <div style="display: flex; align-items: center; gap: 6px">
                     <span class="material-symbols-outlined">sprint</span>
-                    "SWIFT" Sprint
+                    “SWIFT” Sprint
                 </div>
                 <div style="display: flex; align-items: center; gap: 6px">
                     <span class="material-symbols-outlined">sprint</span>
-                    "SWIFT" Sprint
+                    “SWIFT” Sprint
                 </div>
                 <div style="display: flex; align-items: center; gap: 6px">
                     <span class="material-symbols-outlined">sprint</span>
-                    "SWIFT" Sprint
+                    “SWIFT” Sprint
                 </div>
                 <div style="display: flex; align-items: center; gap: 6px">
                     <span class="material-symbols-outlined">sprint</span>
-                    "SWIFT" Sprint
+                    “SWIFT” Sprint
                 </div>
                 <div style="display: flex; align-items: center; gap: 6px">
                     <span class="material-symbols-outlined">sprint</span>
-                    "SWIFT" Sprint
+                    “SWIFT” Sprint
                 </div>
             </div>
             <div style="font-size: 11px">Your score for each challenge = Players outranked</div>
@@ -1885,8 +1885,8 @@
         </div>
         <div class="non-tournament-start-related" style="display: flex; flex-direction: column; align-items: center; gap: 12px">
             <div class="glow-green won-title-related" id="between-events-panel-title" style="color: var(--heading-foreground-color); font-weight: 600; font-size: 16px">So-and-so won!</div>
-            <div class="won-title-related" id="between-events-panel-description" style="opacity: 0.75">"SWIFT" Sprint</div>
-            <h3 class="non-won-title-related" id="between-events-panel-non-won-title" style="margin-block: 2px; font-weight: normal">"SWIFT" Sprint Results</h3>
+            <div class="won-title-related" id="between-events-panel-description" style="opacity: 0.75">“SWIFT” Sprint</div>
+            <h3 class="non-won-title-related" id="between-events-panel-non-won-title" style="margin-block: 2px; font-weight: normal">“SWIFT” Sprint Results</h3>
             <div style="display: flex; gap: 8px; margin-block: 8px">
                 <div class="final-leaderboard-top-item rank-2" style="margin-top: 24px"></div>
                 <div class="final-leaderboard-top-item rank-1"></div>
@@ -1915,7 +1915,7 @@
             <div id="next-event-countdown"><span>Next up</span> in <b>20</b></div>
             <div id="next-event-info" style="margin-top: 8px; display: flex; align-items: center; gap: 6px; align-self: center">
                 <span class="material-symbols-outlined">sports_golf</span>
-                <b>"SWIFT" Golf</b>
+                <b>“SWIFT” Golf</b>
             </div>
         </div>
     </div>
@@ -2690,14 +2690,16 @@
                 statsRecordPanelArrowSectionEl.classList.toggle("no-display", statsRecordDisplay !== "board" || record.games.length === 1);
                 if (statsRecordDisplay === "table") {
                     let w = favoriteOpenerStatsData;
+                    let t = readStatsData(STATS_CATEGORIES.openerGoldThreshold) || 238;
                     let a = Object.entries(record)
                         .map(([verdict, followUps]) => [verdict, Object.entries(followUps).reduce((x, y) => (compareArrays([-x[1], x[0]], [-y[1], y[0]]) < 0 ? x : y), [])])
-                        .sort((a, b) => b[1][1] - a[1][1] || a[0].localeCompare(b[0]));
+                        .sort((a, b) => b[1][1] - a[1][1] || a[0].localeCompare(b[0]))
+                        .filter((x, i) => i < t || x[1][1] >= t);
                     recordPanelEl.querySelector("#stats-record-panel-table-display").innerHTML = `
-                        <div style="display: flex; gap: 4px; align-items: center; text-align: center; font-size: 11px; margin-block-end: -4px">
+                        <div style="display: flex; gap: 4px; align-items: flex-end; text-align: center; font-size: 11px">
                             <div style="width: 96px">Pattern</div>
                             <div style="width: 72px">Solved</div>
-                            <div style="width: 96px">Follow-Up</div>
+                            <div style="width: 96px">Favorite<br />Follow-Up</div>
                         </div>
                         <div class="divider"></div>
                         <div style="max-height: 228px; display: flex; flex-direction: column; gap: 6px; overflow: auto; padding-block: 6px 16px; margin-block: -6px -16px">
@@ -2804,7 +2806,7 @@
                         },
                         {
                             label: "Green Reader",
-                            description: `<i>Complete <b>32</b> specified-opener Golf challenges, each in <b>34</b> guesses, while deploying at least one "<b>4</b>-pinning guess" (that secures a solve by next guess when <b>4</b> or more possible answers remain).</i>`,
+                            description: `<i style="margin-inline: -2px">Complete <b>32</b> specified-opener Golf challenges, each in <b>34</b> guesses, while deploying at least one “<b>4</b>-pinning guess” (that guarantees a solve by next guess when <b>4</b> or more possible answers remain).</i>`,
                         },
                     ],
                 },
@@ -2863,17 +2865,17 @@
                             icon: `<span class="material-symbols-outlined">group</span>`,
                         },
                         {
-                            label: "Compatibility",
+                            label: "Harmony",
                             description: `<i style="padding-inline: 6px">Complete <b>16</b> Duo challenges, each in under <b>4:00</b>.</i>`,
                         },
                         {
-                            label: "Harmony",
+                            label: "Powerhouse",
                             description: `<i>Complete <b>32</b> Duo challenges, each in under <b>2:00</b>, while you solving <b>2</b> Wordles in a row.</i>`,
                             icon: `<span class="material-symbols-outlined">cheer</span>`,
                         },
                         {
                             label: "Dream Duo",
-                            description: `<i style="padding-inline: 4px">Complete <b>32</b> Duo challenges with the same (non-<b>${BOT_NAME}</b>) partner, each in under <b>2:00</b>, while you solving <b>2</b> Wordles in a row.</i>`,
+                            description: `<i style="padding-inline: 14px">Complete <b>32</b> Duo challenges with the same partner, each in under <b>2:00</b>, while you solving <b>2</b> Wordles in a row.</i>`,
                         },
                     ],
                 },
@@ -2894,8 +2896,8 @@
                             description: `<i>Solve <b>2,340</b> Wordles.</i>`,
                         },
                         {
-                            label: "Webster's Circuit",
-                            description: `<i>Encounter and solve every Wordle in the answer pool.</i>`,
+                            label: "Webster’s Circuit",
+                            description: `<i>Discover and solve every Wordle in the answer pool.</i>`,
                         },
                     ],
                 },
@@ -2904,7 +2906,7 @@
                     tiers: [
                         {
                             label: "Steady",
-                            description: `<i>Solve <b>36</b> Wordles in a row (without losing by running out of guesses).</i>`,
+                            description: `<i>Solve <b>36</b> Wordles in a row.</i>`,
                             icon: `<i class="ri-target-line"></i>`,
                         },
                         {
@@ -2932,16 +2934,16 @@
                         },
                         {
                             label: "Repertoire",
-                            description: `<i>Solve <b>288</b> Wordles opened with "STARE".</i>`,
+                            description: `<i>Solve <b>288</b> Wordles opened with “STARE”.</i>`,
                             icon: `<span class="material-symbols-outlined" style="transform: rotate(-90deg)">schema</span>`,
                         },
                         {
                             label: "Theoretician",
-                            description: `<i>Encounter <b>42</b> unique color patterns from opening "STARE". For each pattern, solve <b>42</b> Wordles by following up with the same word on guess <b>2</b>.</i>`,
+                            description: `<i>For at least <b>42</b> color patterns after opening with “STARE”, solve <b>42</b> Wordles by following up with the same word on guess <b>2</b>.</i>`,
                         },
                         {
                             label: "Fischer-Webster",
-                            description: `<i>Complete <b>960</b> challenges without "STARE" being guessed at all.</i>`,
+                            description: `<i>Complete <b>960</b> challenges without “STARE” being guessed at all.</i>`,
                         },
                     ],
                 },
@@ -2972,7 +2974,7 @@
                     tiers: [
                         {
                             label: "Crumbling",
-                            description: `<i>Lose <b>13</b> Wordles (by running out of guesses).</i>`,
+                            description: `<i>Lose <b>13</b> Wordles.</i>`,
                             icon: `<span class="material-symbols-outlined">filter_drama</span>`,
                         },
                         {
@@ -2986,7 +2988,7 @@
                         },
                         {
                             label: "Prophylaxis",
-                            description: `<i style="padding-inline: 7px">Solve <b>144</b> Wordles from a <b>4</b>-green trap with <b>6</b> or more possible answers (e.g. "_IGHT"), without needing to guess another word from the trap.</i>`, // spell-checker: disable-line
+                            description: `<i style="padding-inline: 7px">Solve <b>144</b> Wordles from a <b>4</b>-green trap with <b>6</b> or more possible answers (e.g. “_IGHT”), without needing to guess another word from the trap.</i>`, // spell-checker: disable-line
                         },
                     ],
                 },
@@ -2995,20 +2997,20 @@
                     tiers: [
                         {
                             label: "Practice",
-                            description: `<i>Complete a challenge daily for <b>7</b> days in a row (calendar days).</i>`,
+                            description: `<i>Complete a challenge every day for <b>7</b> days in a row.</i>`,
                             icon: `<span class="material-symbols-outlined">calendar_month</span>`,
                         },
                         {
                             label: "Devotion",
-                            description: `<i>Complete a challenge daily for <b>14</b> days in a row.</i>`,
+                            description: `<i style="padding-inline: 16px">Complete a challenge every day for <b>14</b> days in a row.</i>`,
                         },
                         {
                             label: "Routine",
-                            description: `<i>Complete a challenge daily for <b>30</b> days in a row.</i>`,
+                            description: `<i style="padding-inline: 16px">Complete a challenge every day for <b>30</b> days in a row.</i>`,
                         },
                         {
                             label: "Obsession",
-                            description: `<i>Complete a challenge daily for <b>91</b> days in a row.</i>`,
+                            description: `<i style="padding-inline: 16px">Complete a challenge every day for <b>91</b> days in a row.</i>`,
                         },
                     ],
                 },
@@ -3017,20 +3019,20 @@
                     tiers: [
                         {
                             label: "Spike",
-                            description: `<i style="padding-inline: 32px">Earn a total of <b>126</b> XP within any week (<b>7</b> consecutive calendar days).</i>`,
+                            description: `<i style="padding-inline: 32px">Earn <b>126</b> XP within any week.</i>`,
                             icon: `<span class="material-symbols-outlined">stat_3</span>`,
                         },
                         {
                             label: "Burst",
-                            description: `<i>Earn a total of <b>252</b> XP within any week.</i>`,
+                            description: `<i>Earn <b>252</b> XP within any week.</i>`,
                         },
                         {
                             label: "Grind",
-                            description: `<i>Earn a total of <b>1,008</b> XP within any week.</i>`,
+                            description: `<i>Earn <b>1,008</b> XP within any week.</i>`,
                         },
                         {
                             label: "Outdo",
-                            description: `<i>Earn a total of <b>2,340</b> XP within any week.</i>`,
+                            description: `<i>Earn <b>2,340</b> XP within any week.</i>`,
                         },
                     ],
                 },
@@ -3062,7 +3064,7 @@
                     tiers: [
                         {
                             label: "Double Check",
-                            description: `<i>Complete a Golf, Sprint, or Circuit challenge using only guesses with repeated letters (e.g. "EXILE"), except when solving.</i>`,
+                            description: `<i>Complete a Golf, Sprint, or Circuit challenge using only guesses with repeated letters (e.g. “EXILE”), except when solving.</i>`,
                             icon: `<span class="material-symbols-outlined">crossword</span>`,
                         },
                         {
@@ -3290,7 +3292,7 @@
                             description: ACHIEVEMENT_TIERS_DISPLAY_DATA_BY_CATEGORY[selectedAchievementCategory][selectedTier - 1].description,
                         };
                         if (selectedAchievementCategory === ACHIEVEMENT_CATEGORIES.others && !selectedCategoryCompletedTier) {
-                            ans.description += '<i>(This unlocks a special flair.)</i>';
+                            ans.description += "<i>(This unlocks a special flair.)</i>";
                         }
                         if (selectedAchievementCategory === ACHIEVEMENT_CATEGORIES.opener) {
                             ans.label = ans.label.replace(/STARE/g, favoriteOpenerStatsData);
@@ -3461,7 +3463,7 @@
                                             ${scoreHTML(readStatsData(STATS_CATEGORIES.golfBestScoreWithOpener))}
                                         </div>
                                         <div>
-                                            <div>Max "Pinning"</div>
+                                            <div>Max “Pinning”</div>
                                             ${scoreHTML(readStatsData(STATS_CATEGORIES.golfMaxPinning))}
                                         </div>
                                     `;
@@ -4217,7 +4219,7 @@
                     }
                     return groups.size;
                 };
-                if (madeByDuoPartner || currentBoardState.length < 3) {
+                if (madeByDuoPartner || currentEvent.mode === "factory" || currentBoardState.length < 3) {
                     return {};
                 }
                 // Pinning can only occur either on the last guess (solving guess) or the guess before
@@ -5959,11 +5961,11 @@
         let formatEventName = (event) => {
             let eventName = "";
             if (event.opener) {
-                eventName += `"${event.opener}" `;
+                eventName += `“${event.opener}” `;
             }
             if (event.mode === "welcome" && event.tournament) {
                 let o = generateTournament(event.tournament).tournamentOpener;
-                eventName += `${o ? `"${o}"` : "Weekly"} Tournament`;
+                eventName += `${o ? `“${o}”` : "Weekly"} Tournament`;
             } else {
                 eventName += `${event.mode.charAt(0).toUpperCase()}${event.mode.slice(1)}`;
             }
@@ -6018,7 +6020,7 @@
             if (event.opener) {
                 openerAndHandModeDescription += `
                     <h4>Specified Opener</h4>
-                    <p>"${event.opener}" is chosen as the first guess for every Wordle.</p>
+                    <p>“${event.opener}” is chosen as the first guess for every Wordle.</p>
                 `;
             }
             if (isEventOnHardMode(event)) {
@@ -6077,7 +6079,7 @@
                         <h4>Time Limit</h4>
                         ${event.tournament ? `${initialEventTimeLimit(event) / 60000} minutes.` : `The challenge ends ${a} ${a === 1 ? "minute" : "minutes"} after all players' combined score reaches ${arenaPointsThreshold()}x the number of players, or after ${initialEventTimeLimit(event) / 60000} minutes total. ${!currentEventEnded && playerByUid.size && playerByUid.has(currentUid) ? `(Current combined score: ${s} / ${arenaPointsThreshold() * playerByUid.size})` : ""}`}
                         <h4>Pairing</h4>
-                        <p>Your first duel is randomly matched. Then you'll face opponents with similar rankings. When there's an odd number of players waiting, one player will pair against <em><b>${BOT_NAME}</b></em>, an adventurous Wordle bot.</p>
+                        <p>Your first duel is randomly matched. Then you’ll face opponents with similar rankings. When there’s an odd number of players waiting, one player will pair against <em><b>${BOT_NAME}</b></em>, an adventurous Wordle bot.</p>
                         <p>Pairing closes around ${ARENA_PAIRING_STOP_TIME / 1000} seconds before the challenge ends.</p>
                     `;
                     break;
@@ -7185,7 +7187,7 @@
                         location.reload();
                         return;
                     }
-                    showAlert(`Please choose another nickname. Another player is already named "${currentPlayer}".`);
+                    showAlert(`Please choose another nickname. Another player is already named “${currentPlayer}”.`);
                 }
                 playButton.disabled = false;
                 currentPlayer = undefined;
@@ -7956,7 +7958,7 @@
             startPanelNextTournamentSection.firstElementChild.classList.toggle("record-indicator", ongoing);
             startPanelBottomLabel.style.display = "none";
             startPanelNextTournamentSection.style.display = "";
-            let openerText = tournament.tournamentOpener ? `"${tournament.tournamentOpener}"` : "";
+            let openerText = tournament.tournamentOpener ? `“${tournament.tournamentOpener}”` : "";
             startPanelNextTournamentSection.querySelector("#start-panel-next-tournament-title span").textContent = ongoing ? "Ongoing: " + openerText : openerText || "Next";
             startPanelNextTournamentSection.querySelector("#start-panel-next-tournament-date").textContent = ongoing ? "Join to compete now!" : `${formatTournamentDate(tournament.time)} at ${formatTournamentTime(tournament.time, true)}`;
             startPanelNextTournamentInLabel.style.display = ongoing ? "none" : "";
@@ -8298,7 +8300,7 @@
             if (forTournamentEndScreen) {
                 let o = currentTournament.tournamentOpener;
                 let p = sortedRoomLeaderboard[0][1][ROOM_SCORE_KEY.points];
-                addChatMessage(sortedRoomLeaderboard[0][0], `won ${o ? `"${o}" ` : ""}Weekly Tournament${p ? ` with ${p} ${p === 1 ? "point" : "points"}` : ""}`, "player-won");
+                addChatMessage(sortedRoomLeaderboard[0][0], `won ${o ? `“${o}” ` : ""}Weekly Tournament${p ? ` with ${p} ${p === 1 ? "point" : "points"}` : ""}`, "player-won");
             } else if (currentEvent.mode !== "welcome" && !startingNewGameInCircuit && !playerJustEntered && document.querySelector("#between-events-panel").style.display === "none") {
                 addChatMessage(sortedPlayers[0][0], `won ${formatEventName(currentEvent)} ${formatShortScoreDescription(currentEvent.mode, sortedPlayers[0][1].score)}`, "player-won");
             }
@@ -8309,7 +8311,7 @@
                 normalTransitionPanelEndTime = undefined;
                 let panel = document.querySelector("#between-events-panel");
                 panel.classList.add("showing-tournament-start");
-                panel.querySelector("#tournament-start-title span").textContent = currentTournament.tournamentOpener ? `"${currentTournament.tournamentOpener}" ` : "";
+                panel.querySelector("#tournament-start-title span").textContent = currentTournament.tournamentOpener ? `“${currentTournament.tournamentOpener}” ` : "";
                 panel.querySelector("#tournament-start-date").textContent = `${formatTournamentDate(currentTournament.time, true)} at ${formatTournamentTime(currentTournament.time)}`;
                 panel.querySelector("#tournament-start-agenda").innerHTML = currentTournament.events
                     .map(
