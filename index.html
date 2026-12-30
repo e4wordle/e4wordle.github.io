@@ -2528,7 +2528,7 @@
 
             tournamentsCompleted: "tournamentsCompleted",
             tournamentsStreak: "tournamentsStreak",
-            lastCompletedTournament: "lastCompletedTournament",
+            lastCompletedTournamentWeekend: "lastCompletedTournament",
             tournamentsMaxStreak: "tournamentsMaxStreak",
 
             challengeRaritiesBronzeRecord: "challengeRaritiesBronzeRecord",
@@ -2551,7 +2551,7 @@
             maxWordleStreakWithOpener: "maxWordleStreakWithOpener",
 
             currentDayStreak: "currentDayStreak",
-            lastPlayedDay: "lastPlayedDay",
+            lastPlayedDate: "lastPlayedDate",
             maxDayStreak: "maxDayStreak",
 
             lostWords: "lostWords",
@@ -2569,10 +2569,10 @@
         const ACHIEVEMENT_THRESHOLDS = {
             // #region
             [ACHIEVEMENT_CATEGORIES.challenges]: [undefined, 48, 4, 8],
-            [ACHIEVEMENT_CATEGORIES.golf]: [4, { challenges: 16, guesses: 36 }, { challenges: 32, guesses: 34 }, { challenges: 32, guesses: 34, pinning: 4 }],
-            [ACHIEVEMENT_CATEGORIES.sprint]: [4, { challenges: 16, time: 180000 }, { challenges: 32, time: 90000, timePerGuess: 4000 }, { challenges: 32, time: 75000 }],
-            [ACHIEVEMENT_CATEGORIES.factory]: [4, { challenges: 16, time: 300000 }, { challenges: 32, time: 180000, noGreenStreak: 2 }, { challenges: 32, time: 150000, noGreenStreak: 4 }],
-            [ACHIEVEMENT_CATEGORIES.duo]: [4, { challenges: 16, time: 240000 }, { challenges: 32, time: 120000 }, { challenges: 32, time: 120000 }],
+            [ACHIEVEMENT_CATEGORIES.golf]: [4, { challenges: 16, guesses: 36 }, { challenges: 32, guesses: 34, birdieStreak: 2 }, { challenges: 32, guesses: 34, pinning: 4 }],
+            [ACHIEVEMENT_CATEGORIES.sprint]: [4, { challenges: 16, time: 180000 }, { challenges: 32, time: 90000, maxGuessTime: 4000 }, { challenges: 32, time: 75000 }],
+            [ACHIEVEMENT_CATEGORIES.factory]: [4, { challenges: 16, time: 300000 }, { challenges: 32, time: 180000, noNewGreenStreak: 2 }, { challenges: 32, time: 150000, noNewGreenStreak: 4 }],
+            [ACHIEVEMENT_CATEGORIES.duo]: [4, { challenges: 16, time: 240000 }, { challenges: 32, time: 120000, solveStreak: 2 }, { challenges: 32, time: 120000, solveStreak: 2 }],
             [ACHIEVEMENT_CATEGORIES.wordles]: [144, 576, 2340, undefined],
             [ACHIEVEMENT_CATEGORIES.wordleStreak]: [36, 72, 144, 216],
             [ACHIEVEMENT_CATEGORIES.opener]: [8, 288, undefined, 960],
@@ -2581,7 +2581,7 @@
             [ACHIEVEMENT_CATEGORIES.dayStreak]: [7, 14, 30, 91],
             [ACHIEVEMENT_CATEGORIES.xp]: [126, 252, 1008, 2340],
             [ACHIEVEMENT_CATEGORIES.tournaments]: [1, 4, 12, 13],
-            [ACHIEVEMENT_CATEGORIES.challengeRarities]: [undefined, ["E", "R"], undefined, [5, 6]],
+            [ACHIEVEMENT_CATEGORIES.challengeRarities]: [undefined, undefined, undefined, 5],
             [ACHIEVEMENT_CATEGORIES.others]: [14, 14, 14, 14],
             // #endregion
         };
@@ -2600,12 +2600,14 @@
             if (isInPrivateRoom) {
                 return;
             }
+            console.assert(category, category, value);
             if (value === null || value === undefined) {
                 return;
             }
             localStorage.setItem(statsDataKey(category), JSON.stringify(value));
         };
         let readAndUpdateStatsData = (category, f) => {
+            console.assert(category, category);
             let x = f(readStatsData(category));
             updateStatsData(category, x);
             return x;
@@ -2802,7 +2804,7 @@
                         {
                             label: "Birdie Hunter",
                             description: `<i>Complete <b>32</b> Golf challenges, each in <b>34</b> guesses or fewer, while solving <b>2</b> Wordles in a row each in <b>3</b> guesses or fewer.</i>`,
-                            icon: `<span class="material-symbols-outlined">strategy</span>`,
+                            icon: `<span class="material-symbols-outlined" style="transform: translateX(0.5px)">strategy</span>`,
                         },
                         {
                             label: "Green Reader",
@@ -2825,7 +2827,7 @@
                         {
                             label: "Bullet",
                             description: `<i style="padding-inline: 18px">Complete <b>32</b> Sprint challenges, each in under <b>1:30</b>, while never spending <b>4</b> seconds or longer on a guess.</i>`,
-                            icon: `<span class="material-symbols-outlined">bolt_boost</span>`,
+                            icon: `<span class="material-symbols-outlined" style="transform: translateX(1px)">bolt_boost</span>`,
                         },
                         {
                             label: "Hyper-Bullet",
@@ -2848,7 +2850,7 @@
                         {
                             label: "Derangement",
                             description: `<i>Complete <b>32</b> Factory challenges, each in under <b>3:00</b>, while executing <b>2</b> exchanges in a row without revealing new green letters.</i>`,
-                            icon: `<i class="ri-hammer-line" style="transform: rotate(-45deg) scaleX(-1) translate(-2px, 3px)"></i>`,
+                            icon: `<i class="ri-hammer-line" style="transform: rotate(-45deg) scaleX(-1) translate(-1.5px, 3.5px)"></i>`,
                         },
                         {
                             label: "Red Herring",
@@ -2869,7 +2871,7 @@
                             description: `<i style="padding-inline: 6px">Complete <b>16</b> Duo challenges, each in under <b>4:00</b>.</i>`,
                         },
                         {
-                            label: "Powerhouse",
+                            label: "Dependable",
                             description: `<i>Complete <b>32</b> Duo challenges, each in under <b>2:00</b>, while you solving <b>2</b> Wordles in a row.</i>`,
                             icon: `<span class="material-symbols-outlined">cheer</span>`,
                         },
@@ -2898,6 +2900,7 @@
                         {
                             label: "Webster’s Circuit",
                             description: `<i>Discover and solve every Wordle in the answer pool.</i>`,
+                            icon: `<i class="ri-globe-line""></i>`,
                         },
                     ],
                 },
@@ -2921,6 +2924,7 @@
                         {
                             label: "Untouchable",
                             description: `<i style="margin-inline: -2px">Solve <b>216</b> Wordles with specified openers in a row.</i>`,
+                            icon: `<span class="material-symbols-outlined">flare</span>`,
                         },
                     ],
                 },
@@ -2944,6 +2948,7 @@
                         {
                             label: "Fischer-Webster",
                             description: `<i>Complete <b>960</b> challenges without “STARE” being guessed at all.</i>`,
+                            icon: `<span class="material-symbols-outlined">school</span>`,
                         },
                     ],
                 },
@@ -2953,7 +2958,7 @@
                         {
                             label: "Junco",
                             description: `<i>Solve a Wordle containing <b>J</b> in <b>4</b> guesses or fewer.</i>`,
-                            icon: `<span class="material-symbols-outlined">raven</span>`,
+                            icon: `<span class="material-symbols-outlined" style="transform: translateX(1px)">raven</span>`,
                         },
                         {
                             label: "Vulture",
@@ -2984,7 +2989,7 @@
                         {
                             label: "Counterplay",
                             description: `<i>Solve <b>36</b> Wordles with guess <b>3</b> revealing <b>4</b> green letters, by breaking Hard Mode afterwards.</i>`,
-                            icon: `<span class="material-symbols-outlined">wand_stars</span>`,
+                            icon: `<i class="ri-lightbulb-ai-line" style="transform: scale(0.938) translate(1.5px, -1px)"></i>`,
                         },
                         {
                             label: "Prophylaxis",
@@ -3056,6 +3061,7 @@
                         {
                             label: "Grand Tour",
                             description: `<i>Complete at least one tournament every weekend for <b>13</b> weeks in a row.</i>`,
+                            icon: `<span class="material-symbols-outlined" style="transform: scale(0.938)">festival</span>`,
                         },
                     ],
                 },
@@ -3073,7 +3079,7 @@
                         },
                         {
                             label: "Daltonism",
-                            description: `<i>Complete a Golf, Sprint, or Circuit challenge by reusing all yellow and green letters, keeping yellow letters in revealed positions, except when solving.</i>`,
+                            description: `<i>Complete a Golf, Sprint, or Circuit challenge by keeping yellow letters in revealed positions and moving green letters away, except when solving.</i>`,
                         },
                         {
                             label: "Procrastination",
@@ -3266,7 +3272,7 @@
                                 break;
                             }
                             case ACHIEVEMENT_CATEGORIES.wordleRarities: {
-                                if (!selectedCategoryCompletedTier) {
+                                if (selectedCategoryCompletedTier < Math.min(3, selectedTier)) {
                                     return {};
                                 }
                                 break;
@@ -3317,7 +3323,7 @@
                             if (completed === true) {
                                 score = '<span class="material-symbols-outlined" style="font-size: 17px; transform: scale(1.33)">check</span>';
                             } else if (typeof time === "number") {
-                                score = formatTime(time, true);
+                                score ??= formatTime(time, true);
                             } else if (typeof scoreData === "number") {
                                 score = scoreData.toLocaleString("en-US");
                             } else if (typeof scoreData !== "object") {
@@ -3578,7 +3584,7 @@
                                         }
                                         <div>
                                             <div>Wordles You Solved</div>
-                                            <div>${((readStatsData(STATS_CATEGORIES.duoWordlesYouSolved) / readStatsData(STATS_CATEGORIES.duoWordlesSolved)) * 100 || 0).toFixed(1)}%</div>
+                                            <div>${((readStatsData(STATS_CATEGORIES.duoWordlesYouSolved) / readStatsData(STATS_CATEGORIES.duoWordlesSolved)) * 100 || 0).toFixed(0)}%</div>
                                         </div>
                                         <div>
                                             <div>Max Solve Streak</div>
@@ -3601,12 +3607,12 @@
                                             </div>
                                             <div>
                                                 <div>Best Time</div>
-                                                ${scoreHTML(stats.get(progress[0]))}
+                                                ${scoreHTML(stats.get(progress[0]?.[0])?.[1])}
                                             </div>
                                         `;
                                     } else {
                                         let orderedStats = [...stats.entries()];
-                                        orderedStats.sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+                                        orderedStats.sort((a, b) => b[1][0] - a[1][0] || a[0].localeCompare(b[0]));
                                         return `
                                             <div>
                                                 <div>Favorite Partner</div>
@@ -3692,7 +3698,7 @@
                                 } else {
                                     let b = [];
                                     for (let [o, c] of Object.entries(readStatsData(STATS_CATEGORIES.challengesByOpener) || {})) {
-                                        if (o !== favoriteOpenerStatsData && compareArrays(b, [c, o]) > 0) {
+                                        if (o !== favoriteOpenerStatsData && compareArrays(b, [c, o]) < 0) {
                                             b = [c, o];
                                         }
                                     }
@@ -3750,10 +3756,14 @@
                                 `;
                             }
                             case ACHIEVEMENT_CATEGORIES.dayStreak: {
+                                let date = localTimeToUTC(new Date(), true);
+                                if (readStatsData(STATS_CATEGORIES.lastPlayedDate) < date - 86400000) {
+                                    updateStatsData(STATS_CATEGORIES.currentDayStreak, 0);
+                                }
                                 return `
                                     <div>
                                         <div>Current Streak</div>
-                                        ${streakHTML(readStatsData(STATS_CATEGORIES.currentDayStreak) || 0, readStatsData(STATS_CATEGORIES.lastPlayedDay) || 0 >= localTimeToUTC(new Date()))}
+                                        ${streakHTML(readStatsData(STATS_CATEGORIES.currentDayStreak) || 0, readStatsData(STATS_CATEGORIES.lastPlayedDate) >= date)}
                                     </div>
                                     <div>
                                         <div>Max Streak</div>
@@ -3762,10 +3772,11 @@
                                 `;
                             }
                             case ACHIEVEMENT_CATEGORIES.xp: {
+                                let t = new Date().getTime();
                                 return `
                                     <div>
                                         <div>Current Weekly XP</div>
-                                        ${scoreHTML((readStatsData(STATS_CATEGORIES.recentXP) || []).filter((x) => x[0] >= localTimeToUTC(new Date(), true) - 7 * 86400000).reduce((a, x) => a + x[1], 0))}
+                                        ${scoreHTML((readStatsData(STATS_CATEGORIES.recentXP) || []).filter((x) => x[0] >= t - 7 * 86400000).reduce((a, x) => a + x[1], 0))}
                                     </div>
                                     <div>
                                         <div>Max Weekly XP</div>
@@ -3778,17 +3789,19 @@
                                     return `
                                         <div>
                                             <div>Completed</div>
-                                            ${scoreHTML(readStatsData(STATS_CATEGORIES.tournamentsCompleted))}
+                                            ${scoreHTML(readStatsData(STATS_CATEGORIES.tournamentsCompleted), threshold)}
                                         </div>
                                     `;
                                 } else {
-                                    const T0 = Date.parse("2026-10-16T00:00Z");
-                                    const P = 7 * 86400000;
-                                    let lastCompletedWeekend = Math.floor(((readStatsData(STATS_CATEGORIES.lastCompletedTournament) || 0) - T0) / P) * P + T0;
+                                    let date = localTimeToUTC(new Date(), true);
+                                    let lastCompletedWeekend = readStatsData(STATS_CATEGORIES.lastCompletedTournamentWeekend);
+                                    if (lastCompletedWeekend < date - 10 * 86400000) {
+                                        updateStatsData(STATS_CATEGORIES.tournamentsStreak, 0);
+                                    }
                                     return `
                                         <div>
                                             <div>Current Streak</div>
-                                            ${streakHTML(readStatsData(STATS_CATEGORIES.tournamentsStreak) || 0, lastCompletedWeekend >= Date.now() - P)}
+                                            ${streakHTML(readStatsData(STATS_CATEGORIES.tournamentsStreak) || 0, lastCompletedWeekend >= date - 7 * 86400000)}
                                         </div>
                                         <div>
                                             <div>Max Streak</div>
@@ -3871,7 +3884,9 @@
                     case "achievements-panel": {
                         selectedAchievementCategory = undefined;
                         for (let el of document.querySelectorAll(".achievement-icon-container.flipping-delayed")) {
-                            el.classList.remove("flipping-delayed");
+                            if (el.classList.contains("flipping-delayed")) {
+                                return;
+                            }
                         }
                         updateAchievementsPanel();
                         break;
@@ -4081,37 +4096,99 @@
             // spell-checker: enable
         ]);
         const FOUR_GREEN_TRAP_TARGETS = new Map([...FOUR_GREEN_TRAPS.entries()].map(([k, v]) => v.map((w) => [w, k])).flat());
-        let favoriteOpenerStatsData = readStatsData(STATS_CATEGORIES.favoriteOpener) || "STARE";
+        let favoriteOpenerStatsData = readStatsData(STATS_CATEGORIES.favoriteOpener);
         let targetSet = new Set(TARGETS);
         let targetsSolvedStatsData = new Set((readStatsData(STATS_CATEGORIES.targetsSolved) || []).filter((t) => targetSet.has(t)));
         let currentEventGameRecords;
         let currentEventBirdieStreak;
         let currentEventEagleStreak;
+        let currentEventMinGuess;
+        let currentEventMaxPinning;
+        let currentEventDoneStatsUpdated;
+        let currentEventFailedDaltonism;
+        let currentEventFailedToGuessPossibleTarget;
+        let currentEventPlayerChosenOpener;
         let currentFactoryNoNewGreenStreak;
         let currentFactoryMaxNoNewGreenStreak;
-        let currentEventMaxPinning;
+        let currentDuoSolveStreak;
+        let currentDuoMaxSolveStreak;
+        let currentArenaLostWordle;
+        let currentGolfMaxBirdieStreak;
+        let currentGolfMaxPinning;
+        let currentSprintLastGuessTime;
+        let currentSprintMaxGuessTime;
         let initializeGameRecords = () => {
             currentEventGameRecords = [];
             currentEventBirdieStreak = 0;
             currentEventEagleStreak = 0;
             currentEventMaxPinning = 0;
-            if (currentEvent.mode === "factory") {
-                currentFactoryNoNewGreenStreak = 0;
-                currentFactoryMaxNoNewGreenStreak = 0;
+            currentEventMinGuess = Infinity;
+            currentEventDoneStatsUpdated = false;
+            currentEventFailedDaltonism = false;
+            currentEventFailedToGuessPossibleTarget = false;
+            currentEventPlayerChosenOpener = undefined;
+            switch (currentEvent.mode) {
+                case "factory": {
+                    currentFactoryNoNewGreenStreak = 0;
+                    currentFactoryMaxNoNewGreenStreak = 0;
+                    break;
+                }
+                case "duo": {
+                    currentDuoSolveStreak = 0;
+                    currentDuoMaxSolveStreak = 0;
+                    break;
+                }
+                case "arena": {
+                    currentArenaLostWordle = false;
+                    break;
+                }
+                case "golf": {
+                    currentGolfMaxBirdieStreak = 0;
+                    currentGolfMaxPinning = 0;
+                    break;
+                }
+                case "sprint": {
+                    currentSprintLastGuessTime = Date.now();
+                    currentSprintMaxGuessTime = 0;
+                    break;
+                }
+                default: {
+                    break;
+                }
             }
         };
         let getStatsRecordTimestamp = () => localTimeToUTC(new Date(), true);
-        let getPrevGameRecords = (games = 1) => ({
-            time: getStatsRecordTimestamp(),
-            mode: currentEvent.mode,
-            games: JSON.parse(JSON.stringify((currentEvent.mode === "factory" ? currentEventGameRecords.filter(([b]) => b.at(-1)[1] === "GGGGG") : currentEventGameRecords).slice(-games))),
-        });
+        let getPrevGameRecords = (games = 1) => {
+            let mode = currentEvent.mode;
+            let ans = {
+                time: getStatsRecordTimestamp(),
+                mode,
+                games: JSON.parse(JSON.stringify((mode === "factory" ? currentEventGameRecords.filter(([b]) => b.at(-1)[1] === "GGGGG") : currentEventGameRecords).slice(-games))),
+            };
+            if (["duo", "arena"].includes(mode)) {
+                ans.partner = currentPartner || BOT_NAME;
+            }
+            return ans;
+        };
         let updateGuessStats = (madeByDuoPartner = false) => {
             if (isInPrivateRoom) {
                 return;
             }
             readAndUpdateStatsData(STATS_CATEGORIES.guesses, (x) => (x || 0) + 1);
-            let solved = currentBoardState?.at(-1)?.[1] === "GGGGG";
+            if (currentEventPlayerChosenOpener !== false && !madeByDuoPartner && currentBoardState.length === 1) {
+                let o = currentBoardState[0][0];
+                if (currentEventPlayerChosenOpener === undefined) {
+                    currentEventPlayerChosenOpener = o;
+                } else if (currentEventPlayerChosenOpener !== o) {
+                    currentEventPlayerChosenOpener = false;
+                }
+            }
+            if (currentEvent.mode === "sprint") {
+                let t = Date.now();
+                currentSprintMaxGuessTime = Math.max(currentSprintMaxGuessTime, t - currentSprintLastGuessTime);
+                currentSprintLastGuessTime = t;
+            }
+            let solved = currentBoardState.at(-1)[1] === "GGGGG";
             let lost = !solved && currentBoardState.length === gameParams().guessLimit;
             readAndUpdateStatsData(STATS_CATEGORIES.guessDistribution, (x) => {
                 x ||= Array(7).fill(0);
@@ -4184,12 +4261,12 @@
                 if (currentEvent.opener) {
                     updateStatsData(STATS_CATEGORIES.currentWordleStreakWithOpener, 0);
                 }
-                if (readAndUpdateStatsData(STATS_CATEGORIES.losses, (x) => (x = (x || 0) + 1)) >= ACHIEVEMENT_THRESHOLDS[ACHIEVEMENT_CATEGORIES.traps][0]) {
+                if (readAndUpdateStatsData(STATS_CATEGORIES.losses, (x) => (x || 0) + 1) >= ACHIEVEMENT_THRESHOLDS[ACHIEVEMENT_CATEGORIES.traps][0]) {
                     collectAchievementTier(ACHIEVEMENT_CATEGORIES.traps, 1);
                 }
                 updateStatsData(STATS_CATEGORIES.recentLoss, { score: target, record: getPrevGameRecords() });
                 if (currentBoardState.at(-1)[1].split("G").length - 1 === 4) {
-                    if (readAndUpdateStatsData(STATS_CATEGORIES.trapsSilverProgress, (x) => (x = (x || 0) + 1)) >= ACHIEVEMENT_THRESHOLDS[ACHIEVEMENT_CATEGORIES.traps][1]) {
+                    if (readAndUpdateStatsData(STATS_CATEGORIES.trapsSilverProgress, (x) => (x || 0) + 1) >= ACHIEVEMENT_THRESHOLDS[ACHIEVEMENT_CATEGORIES.traps][1]) {
                         collectAchievementTier(ACHIEVEMENT_CATEGORIES.traps, 2);
                     }
                     updateStatsData(STATS_CATEGORIES.recentLossSilver, { score: target, record: getPrevGameRecords() });
@@ -4201,9 +4278,15 @@
                         return { score: earliest4Green, record: getPrevGameRecords() };
                     });
                 }
-                return;
+                if (currentEvent.mode === "arena") {
+                    currentArenaLostWordle = true;
+                }
             }
             if (!solved) {
+                let g = currentBoardState.at(-1)[0];
+                let b = currentBoardState.slice(0, -1);
+                currentEventFailedToGuessPossibleTarget ||= !!checkHardMode(g, b, true);
+                currentEventFailedDaltonism ||= !!checkHardMode(g, b, false, true);
                 return;
             }
             currentEventBirdieStreak = currentBoardState.length <= 3 ? currentEventBirdieStreak + 1 : 0;
@@ -4245,10 +4328,21 @@
                           },
                 );
             }
+            if (currentEvent.mode === "golf") {
+                currentGolfMaxBirdieStreak = Math.max(currentGolfMaxBirdieStreak, currentEventBirdieStreak);
+                currentGolfMaxPinning = Math.max(currentGolfMaxPinning, pinning || 0);
+            }
             if (currentEvent.mode === "duo") {
                 readAndUpdateStatsData(STATS_CATEGORIES.duoWordlesSolved, (x) => (x || 0) + 1);
-                if (!madeByDuoPartner) {
+                if (madeByDuoPartner) {
+                    currentDuoSolveStreak = 0;
+                } else {
                     readAndUpdateStatsData(STATS_CATEGORIES.duoWordlesYouSolved, (x) => (x || 0) + 1);
+                    ++currentDuoSolveStreak;
+                    if (currentDuoSolveStreak > currentDuoMaxSolveStreak) {
+                        currentDuoMaxSolveStreak = currentDuoSolveStreak;
+                        readAndUpdateStatsData(STATS_CATEGORIES.duoMaxSolveStreak, (x) => (x?.score > currentDuoSolveStreak ? undefined : { score: currentDuoSolveStreak, record: getPrevGameRecords(currentDuoSolveStreak) }));
+                    }
                 }
             }
             let wordlesSolved = readAndUpdateStatsData(STATS_CATEGORIES.wordlesSolved, (x) => (x || 0) + 1);
@@ -4265,7 +4359,7 @@
                     collectAchievementTier(ACHIEVEMENT_CATEGORIES.wordles, 4);
                 }
             }
-            let streak = readAndUpdateStatsData(STATS_CATEGORIES.currentWordleStreak, (x) => (x = (x || 0) + 1));
+            let streak = readAndUpdateStatsData(STATS_CATEGORIES.currentWordleStreak, (x) => (x || 0) + 1);
             let maxStreak = readAndUpdateStatsData(STATS_CATEGORIES.maxWordleStreak, (x) => Math.max(x || 0, streak));
             for (let i = 0; i < 3; ++i) {
                 if (maxStreak < ACHIEVEMENT_THRESHOLDS[ACHIEVEMENT_CATEGORIES.wordleStreak][i]) {
@@ -4274,7 +4368,7 @@
                 collectAchievementTier(ACHIEVEMENT_CATEGORIES.wordleStreak, i + 1);
             }
             if (currentEvent.opener) {
-                streak = readAndUpdateStatsData(STATS_CATEGORIES.currentWordleStreakWithOpener, (x) => (x = (x || 0) + 1));
+                streak = readAndUpdateStatsData(STATS_CATEGORIES.currentWordleStreakWithOpener, (x) => (x || 0) + 1);
                 if (readAndUpdateStatsData(STATS_CATEGORIES.maxWordleStreakWithOpener, (x) => Math.max(x || 0, streak)) >= ACHIEVEMENT_THRESHOLDS[ACHIEVEMENT_CATEGORIES.wordleStreak][3]) {
                     collectAchievementTier(ACHIEVEMENT_CATEGORIES.wordleStreak, 4);
                 }
@@ -4348,6 +4442,272 @@
                     updateStatsData(STATS_CATEGORIES.trapsJadeRecentRecord, { score: target, record: getPrevGameRecords() });
                 })();
             }
+            currentEventMinGuess = Math.min(currentEventMinGuess, currentBoardState.length);
+        };
+        // Called at end of challenge without waiting for other players
+        let updateDoneChallengeStats = () => {
+            if (currentEventDoneStatsUpdated || isInPrivateRoom) {
+                return;
+            }
+            currentEventDoneStatsUpdated = true;
+            let mode = currentEvent.mode;
+            if (currentScore[SCORE_KEY[mode][mode === "factory" ? "solved" : "played"]] > 0) {
+                let modesDiscovered = readAndUpdateStatsData(STATS_CATEGORIES.modesDiscovered, (x) => {
+                    x ||= [];
+                    if (x.includes(mode)) {
+                        return undefined;
+                    }
+                    x.push(mode);
+                    return x;
+                });
+                if (modesDiscovered?.length === EVENT_MODES.length) {
+                    collectAchievementTier(ACHIEVEMENT_CATEGORIES.challenges, 1);
+                }
+            }
+            let { failed, playtime } = getShortScoreForGlobalLeaderboard(mode, currentScore);
+            readAndUpdateStatsData(STATS_CATEGORIES.playtime, (x) => (x || 0) + playtime);
+            if (failed) {
+                return;
+            }
+            let modesCompleted = readAndUpdateStatsData(STATS_CATEGORIES.modesCompleted, (x) => {
+                x ||= {};
+                x[mode] = (x[mode] || 0) + 1;
+                return x;
+            });
+            if (readAndUpdateStatsData(STATS_CATEGORIES.challengesCompleted, (x) => (x || 0) + 1) >= ACHIEVEMENT_THRESHOLDS[ACHIEVEMENT_CATEGORIES.challenges][1]) {
+                collectAchievementTier(ACHIEVEMENT_CATEGORIES.challenges, 2);
+            }
+            let threshold = ACHIEVEMENT_THRESHOLDS[ACHIEVEMENT_CATEGORIES[mode]];
+            let record = mode === "arena" ? undefined : getPrevGameRecords(numGames());
+            let hardMode = mode !== "factory" && currentScore[SCORE_KEY[mode].playedOnHardMode];
+            switch (mode) {
+                case "golf": {
+                    if (modesCompleted.golf >= threshold[0]) {
+                        collectAchievementTier(ACHIEVEMENT_CATEGORIES.golf, 1);
+                    }
+                    let guesses = -currentScore[SCORE_KEY.golf.negGuesses];
+                    readAndUpdateStatsData(STATS_CATEGORIES.golfBestScore, (x) => (x?.score < guesses ? undefined : { score: guesses, hardMode, record }));
+                    if (currentEvent.opener) {
+                        readAndUpdateStatsData(STATS_CATEGORIES.golfBestScoreWithOpener, (x) => (x?.score < guesses ? undefined : { score: guesses, hardMode, record }));
+                    }
+                    if (guesses <= threshold[1].guesses && readAndUpdateStatsData(STATS_CATEGORIES.golfSilverProgress, (x) => (x || 0) + 1) >= threshold[1].challenges) {
+                        collectAchievementTier(ACHIEVEMENT_CATEGORIES.golf, 2);
+                    }
+                    if (guesses <= threshold[2].guesses && currentGolfMaxBirdieStreak >= threshold[2].birdieStreak && readAndUpdateStatsData(STATS_CATEGORIES.golfGoldProgress, (x) => (x || 0) + 1) >= threshold[2].challenges) {
+                        collectAchievementTier(ACHIEVEMENT_CATEGORIES.golf, 3);
+                    }
+                    if (currentEvent.opener && guesses <= threshold[3].guesses && currentGolfMaxPinning >= threshold[3].pinning && readAndUpdateStatsData(STATS_CATEGORIES.golfJadeProgress, (x) => (x || 0) + 1) >= threshold[3].challenges) {
+                        collectAchievementTier(ACHIEVEMENT_CATEGORIES.golf, 4);
+                    }
+                    break;
+                }
+                case "sprint": {
+                    if (modesCompleted.sprint >= threshold[0]) {
+                        collectAchievementTier(ACHIEVEMENT_CATEGORIES.sprint, 1);
+                    }
+                    let time = -currentScore[SCORE_KEY.sprint.negTime];
+                    readAndUpdateStatsData(STATS_CATEGORIES.sprintBestScore, (x) => (x?.time < time ? undefined : { time, hardMode, record }));
+                    if (currentEvent.opener) {
+                        readAndUpdateStatsData(STATS_CATEGORIES.sprintBestScoreWithOpener, (x) => (x?.time < time ? undefined : { time, hardMode, record }));
+                    }
+                    if (time < threshold[1].time && readAndUpdateStatsData(STATS_CATEGORIES.sprintSilverProgress, (x) => (x || 0) + 1) >= threshold[1].challenges) {
+                        collectAchievementTier(ACHIEVEMENT_CATEGORIES.sprint, 2);
+                    }
+                    let maxGuessTimeRecord = () => ({
+                        time: currentSprintMaxGuessTime,
+                        score: currentSprintMaxGuessTime >= 10000 ? formatTime(currentSprintMaxGuessTime, true) : currentSprintMaxGuessTime >= 1000 ? `${(currentSprintMaxGuessTime / 1000 - 0.05).toFixed(1)} s` : `${(currentSprintMaxGuessTime / 1000 - 0.005).toFixed(2)} s`,
+                        record,
+                    });
+                    readAndUpdateStatsData(STATS_CATEGORIES.sprintBestSlowestGuess, (x) => (x?.time < currentSprintMaxGuessTime ? undefined : maxGuessTimeRecord()));
+                    if (currentEvent.opener) {
+                        readAndUpdateStatsData(STATS_CATEGORIES.sprintBestSlowestGuessWithOpener, (x) => (x?.time < currentSprintMaxGuessTime ? undefined : maxGuessTimeRecord()));
+                    }
+                    if (time < threshold[2].time && currentSprintMaxGuessTime < threshold[2].maxGuessTime && readAndUpdateStatsData(STATS_CATEGORIES.sprintGoldProgress, (x) => (x || 0) + 1) >= threshold[2].challenges) {
+                        collectAchievementTier(ACHIEVEMENT_CATEGORIES.sprint, 3);
+                    }
+                    if (currentEvent.opener && time < threshold[3].time && !currentEventFailedToGuessPossibleTarget && readAndUpdateStatsData(STATS_CATEGORIES.sprintJadeProgress, (x) => (x || 0) + 1) >= threshold[3].challenges) {
+                        collectAchievementTier(ACHIEVEMENT_CATEGORIES.sprint, 4);
+                    }
+                    break;
+                }
+                case "factory": {
+                    if (modesCompleted.factory >= threshold[0]) {
+                        collectAchievementTier(ACHIEVEMENT_CATEGORIES.factory, 1);
+                    }
+                    let time = -currentScore[SCORE_KEY.factory.negTime];
+                    readAndUpdateStatsData(STATS_CATEGORIES.factoryBestScore, (x) => (x?.time < time ? undefined : { time, record }));
+                    if (time < threshold[1].time && readAndUpdateStatsData(STATS_CATEGORIES.factorySilverProgress, (x) => (x || 0) + 1) >= threshold[1].challenges) {
+                        collectAchievementTier(ACHIEVEMENT_CATEGORIES.factory, 2);
+                    }
+                    if (time < threshold[2].time && currentFactoryMaxNoNewGreenStreak >= threshold[2].noNewGreenStreak && readAndUpdateStatsData(STATS_CATEGORIES.factoryGoldProgress, (x) => (x || 0) + 1) >= threshold[2].challenges) {
+                        collectAchievementTier(ACHIEVEMENT_CATEGORIES.factory, 3);
+                    }
+                    if (time < threshold[3].time && currentFactoryMaxNoNewGreenStreak >= threshold[3].noNewGreenStreak && readAndUpdateStatsData(STATS_CATEGORIES.factoryJadeProgress, (x) => (x || 0) + 1) >= threshold[3].challenges) {
+                        collectAchievementTier(ACHIEVEMENT_CATEGORIES.factory, 4);
+                    }
+                    break;
+                }
+                case "duo": {
+                    if (modesCompleted.duo >= threshold[0]) {
+                        collectAchievementTier(ACHIEVEMENT_CATEGORIES.duo, 1);
+                    }
+                    let time = -currentScore[SCORE_KEY.duo.negTime];
+                    readAndUpdateStatsData(STATS_CATEGORIES.duoBestScore, (x) => (x?.time < time ? undefined : { time, hardMode, record }));
+                    if (time < threshold[1].time && readAndUpdateStatsData(STATS_CATEGORIES.duoSilverProgress, (x) => (x || 0) + 1) >= threshold[1].challenges) {
+                        collectAchievementTier(ACHIEVEMENT_CATEGORIES.duo, 2);
+                    }
+                    if (time < threshold[2].time && currentDuoMaxSolveStreak >= threshold[2].solveStreak && readAndUpdateStatsData(STATS_CATEGORIES.duoGoldProgress, (x) => (x || 0) + 1) >= threshold[2].challenges) {
+                        collectAchievementTier(ACHIEVEMENT_CATEGORIES.duo, 3);
+                    }
+                    if (currentPartner) {
+                        readAndUpdateStatsData(STATS_CATEGORIES.duoStatsByPartner, (x) => {
+                            x ||= [];
+                            let y = x.find((y) => y[0] === currentPartner) ?? (x.push([currentPartner, [0, undefined]]), x.at(-1));
+                            ++y[1][0];
+                            if (!(y[1][1]?.time < time)) {
+                                y[1][1] = { time, hardMode, record };
+                            }
+                            return x;
+                        });
+                        if (time < threshold[3].time && currentDuoMaxSolveStreak >= threshold[3].solveStreak) {
+                            let jadeProgress = readAndUpdateStatsData(STATS_CATEGORIES.duoJadeProgressByPartner, (x) => {
+                                x ||= [];
+                                let y = x.find((y) => y[0] === currentPartner) ?? (x.push([currentPartner, 0]), x.at(-1));
+                                ++y[1];
+                                if (y[1] >= threshold[3].challenges) {
+                                    collectAchievementTier(ACHIEVEMENT_CATEGORIES.duo, 4);
+                                }
+                                return x;
+                            });
+                        }
+                    }
+                    break;
+                }
+                default: {
+                    break;
+                }
+            }
+            if (favoriteOpenerStatsData) {
+                let guessedFavoriteOpener = (() => {
+                    for (let [board] of currentEventGameRecords) {
+                        for (let [g, v] of board) {
+                            if (g === favoriteOpenerStatsData) {
+                                return true;
+                            }
+                        }
+                    }
+                    return false;
+                })();
+                if (!guessedFavoriteOpener) {
+                    readAndUpdateStatsData(STATS_CATEGORIES.openerJadeProgress, (x) => {
+                        x = (x || 0) + 1;
+                        if (x >= ACHIEVEMENT_THRESHOLDS[ACHIEVEMENT_CATEGORIES.opener][3]) {
+                            collectAchievementTier(ACHIEVEMENT_CATEGORIES.opener, 4);
+                        }
+                        return x;
+                    });
+                }
+            }
+            if (currentEventPlayerChosenOpener) {
+                readAndUpdateStatsData(STATS_CATEGORIES.challengesByOpener, (x) => {
+                    x ||= {};
+                    x[currentEventPlayerChosenOpener] = (x[currentEventPlayerChosenOpener] || 0) + 1;
+                    if (!favoriteOpenerStatsData && x[currentEventPlayerChosenOpener] >= ACHIEVEMENT_THRESHOLDS[ACHIEVEMENT_CATEGORIES.opener][0]) {
+                        favoriteOpenerStatsData = currentEventPlayerChosenOpener;
+                        updateStatsData(STATS_CATEGORIES.favoriteOpener, currentEventPlayerChosenOpener);
+                        collectAchievementTier(ACHIEVEMENT_CATEGORIES.opener, 1);
+                        updateStatsData(STATS_CATEGORIES.openerGoldThreshold, achievementsOpenerGoldThreshold(favoriteOpenerStatsData));
+                    }
+                    return x;
+                });
+            }
+            readAndUpdateStatsData(STATS_CATEGORIES.lastPlayedDate, (lastPlayedDate) => {
+                let date = localTimeToUTC(Date.now(), true);
+                if (date === lastPlayedDate) {
+                    return undefined;
+                }
+                let currentDayStreak = readAndUpdateStatsData(STATS_CATEGORIES.currentDayStreak, (x) => (lastPlayedDate === date - 86400000) * x + 1);
+                readAndUpdateStatsData(STATS_CATEGORIES.maxDayStreak, (x) => Math.max(x || 0, currentDayStreak));
+                for (let i = 0; i < 4; ++i) {
+                    if (currentDayStreak < ACHIEVEMENT_THRESHOLDS[ACHIEVEMENT_CATEGORIES.dayStreak][i]) {
+                        break;
+                    }
+                    collectAchievementTier(ACHIEVEMENT_CATEGORIES.dayStreak, i + 1);
+                }
+                return date;
+            });
+            let modeEligibleForChallengeRarities = ["circuit", "golf", "sprint"].includes(mode);
+            if (modeEligibleForChallengeRarities) {
+                if (currentEventGameRecords.every(([b]) => b.every(([g, v]) => v === "GGGGG" || new Set(g).size < 5))) {
+                    updateStatsData(STATS_CATEGORIES.challengeRaritiesBronzeRecord, { completed: true, record });
+                    collectAchievementTier(ACHIEVEMENT_CATEGORIES.challengeRarities, 1);
+                }
+                if (currentEventGameRecords.every(([b]) => b.every(([g, v]) => v === "GGGGG" || (!g.includes("E") && !g.includes("R"))))) {
+                    updateStatsData(STATS_CATEGORIES.challengeRaritiesSilverRecord, { completed: true, record });
+                    collectAchievementTier(ACHIEVEMENT_CATEGORIES.challengeRarities, 2);
+                }
+                if (!currentEventFailedDaltonism) {
+                    updateStatsData(STATS_CATEGORIES.challengeRaritiesGoldRecord, { completed: true, record });
+                    collectAchievementTier(ACHIEVEMENT_CATEGORIES.challengeRarities, 3);
+                }
+                if (!currentEventFailedToGuessPossibleTarget && currentEventMinGuess >= ACHIEVEMENT_THRESHOLDS[ACHIEVEMENT_CATEGORIES.challengeRarities][3]) {
+                    updateStatsData(STATS_CATEGORIES.challengeRaritiesJadeRecord, { completed: true, record });
+                    collectAchievementTier(ACHIEVEMENT_CATEGORIES.challengeRarities, 4);
+                }
+            }
+        };
+        // Called after waiting for other players (for rank related stuff)
+        let updateEndedChallengeStats = (won, xp) => {
+            if (isInPrivateRoom) {
+                return;
+            }
+            if (won) {
+                let mode = currentEvent.mode;
+                let modesWon = readAndUpdateStatsData(STATS_CATEGORIES.modesWon, (x) => {
+                    x ||= Object.fromEntries(EVENT_MODES.map((m) => [m, 0]));
+                    ++x[mode];
+                    return x;
+                });
+                if (Math.min(...Object.values(modesWon)) >= ACHIEVEMENT_THRESHOLDS[ACHIEVEMENT_CATEGORIES.challenges][2]) {
+                    collectAchievementTier(ACHIEVEMENT_CATEGORIES.challenges, 3);
+                }
+                if (currentEvent.opener) {
+                    modesWon = readAndUpdateStatsData(STATS_CATEGORIES.modesWonWithOpener, (x) => {
+                        x ||= Object.fromEntries(EVENT_MODES.map((m) => [m, 0]));
+                        ++x[mode];
+                        return x;
+                    });
+                    if (Math.min(...Object.values(modesWon)) >= ACHIEVEMENT_THRESHOLDS[ACHIEVEMENT_CATEGORIES.challenges][3]) {
+                        collectAchievementTier(ACHIEVEMENT_CATEGORIES.challenges, 4);
+                    }
+                }
+            }
+            readAndUpdateStatsData(STATS_CATEGORIES.xp, (x) => (x || 0) + xp);
+            let recentXP = readAndUpdateStatsData(STATS_CATEGORIES.recentXP, (x) => {
+                x ||= [];
+                let t = new Date().getTime();
+                let i = 0;
+                while (i < x.length && x[i][0] < t - 7 * 86400000) {
+                    ++i;
+                }
+                x.splice(0, i);
+                x.push([t, xp]);
+                return x;
+            });
+            let weeklyXP = recentXP.reduce((a, x) => a + x[1], 0);
+            readAndUpdateStatsData(STATS_CATEGORIES.maxWeeklyXP, (x) => Math.max(x || 0, weeklyXP));
+            for (let i = 0; i < 4; ++i) {
+                if (weeklyXP < ACHIEVEMENT_THRESHOLDS[ACHIEVEMENT_CATEGORIES.xp][i]) {
+                    break;
+                }
+                collectAchievementTier(ACHIEVEMENT_CATEGORIES.xp, i + 1);
+            }
+        };
+        // A UTC date, a Friday, representing which weekend a tournament belongs to
+        let weekendForTournament = (tournamentStartTime) => {
+            const T0 = Date.parse("2026-10-23");
+            const P = 7 * 86400000;
+            return Math.floor((tournamentStartTime - T0) / P) * P + T0;
         };
 
         let playAudio = (() => {
@@ -4564,7 +4924,7 @@
                         return {
                             score: [s.points, s.playedOnHardMode],
                             solved: s.solved,
-                            failed: false,
+                            failed: !s.solved || currentArenaLostWordle,
                             playtime: Math.floor(s.totalTime / 1000),
                         };
                     }
@@ -4684,13 +5044,13 @@
             if (t instanceof Date) {
                 t = t.getTime();
             }
-            t += new Date().getTimezoneOffset() * 60000;
+            t -= new Date().getTimezoneOffset() * 60000;
             if (keepDateOnly) {
                 t = Math.floor(t / 86400000) * 86400000;
             }
             return t;
         };
-        let utcToLocalTime = (t) => t - new Date().getTimezoneOffset() * 60000;
+        let utcToLocalTime = (t) => t + new Date().getTimezoneOffset() * 60000;
         let target = "STYLE";
         let allowedGuesses = new Set(GUESSES.concat(TARGETS));
         let currentBoardState = [];
@@ -5149,24 +5509,41 @@
             lastProgressBarUpdateTime = Date.now();
         };
         // Returns an HTML description for why the guess didn't fit Hard Mode
-        let checkHardMode = (nextGuess, board = undefined) => {
+        // Or if mustBeTarget, may just return true if check fails
+        let checkHardMode = (nextGuess, board = undefined, mustBeTarget = false, daltonism = false) => {
+            if (mustBeTarget && !targetSet.has(nextGuess)) {
+                return true;
+            }
             board ||= currentBoardState;
             for (let i = board.length - 1; i >= 0; --i) {
                 let [pastGuess, verdict] = board[i];
                 let pastCounts = {};
+                let pastCountStrict = {};
                 for (let j = 0; j < 5; ++j) {
                     let letter = pastGuess.charAt(j);
-                    if (verdict.charAt(j) === "G" && nextGuess.charAt(j) !== letter) {
-                        return `${["First", "Second", "Third", "Fourth", "Last"][j]} letter must be <b>${letter}</b>`;
+                    if (nextGuess.charAt(j) !== letter) {
+                        if (verdict.charAt(j) === (daltonism ? "Y" : "G")) {
+                            return `${["First", "Second", "Third", "Fourth", "Last"][j]} letter must be <b>${letter}</b>`;
+                        }
+                    } else {
+                        if (mustBeTarget ? verdict.charAt(j) !== "G" : daltonism && verdict.charAt(j) === "G") {
+                            return true;
+                        }
                     }
                     if (verdict.charAt(j) !== "B") {
                         pastCounts[letter] = (pastCounts[letter] || 0) + 1;
+                    } else if (mustBeTarget) {
+                        pastCounts[letter] ||= 0;
+                        pastCountStrict[letter] = true;
                     }
                 }
                 for (let [letter, pastCount] of Object.entries(pastCounts)) {
                     let currentCount = nextGuess.split(letter).length - 1;
                     if (currentCount < pastCount) {
                         return `Guess must contain ${pastCount > 1 ? `at least ${["", "", "two", "three"][pastCount]} "<b>${letter}</b>"s` : `<b>${letter}</b>`}`;
+                    }
+                    if (mustBeTarget && letter in pastCountStrict && currentCount > pastCount) {
+                        return true;
                     }
                 }
             }
@@ -5181,9 +5558,6 @@
         let updateCurrentScore = (verdict, stillHardMode, options = {}) => {
             options = { shouldPlayAudio: true, markAsAuto: false, ...options };
             currentPlayerDone = (verdict === "GGGGG" || currentBoardState.length === gameParams().guessLimit) && (["arena", "circuit"].includes(currentEvent.mode) || (currentEvent.mode === "factory" ? currentScore[SCORE_KEY.factory.solved] + (verdict === "GGGGG") : currentGameIndex) === numGames() - (currentEvent.mode !== "factory"));
-            if (0) {
-                initialScore(); // For F12 jumping convenience
-            }
             switch (currentEvent.mode) {
                 case "factory": {
                     currentScore[SCORE_KEY.factory.solved] += verdict === "GGGGG";
@@ -5246,6 +5620,9 @@
                     break;
                 }
             }
+            if (currentEvent.mode !== "arena" && currentGameIndex + (verdict === "GGGGG" || (currentEvent.mode !== "factory" && currentBoardState.length === gameParams().guessLimit)) === numGames()) {
+                updateDoneChallengeStats();
+            }
             let message = {
                 type: "score",
                 eventId: currentEvent.id + (currentEvent.mode === "circuit" && currentGameIndex),
@@ -5298,7 +5675,9 @@
             }
             document.documentElement.classList.add("hide-cursor");
             if (isNaN(currentPlayerStartTime) && currentEvent.mode === "sprint") {
-                currentPlayerStartTime = Date.now();
+                let t = Date.now();
+                currentPlayerStartTime = t;
+                currentSprintLastGuessTime = t;
             }
             if (key === ENTER_KEY) {
                 if (currentBoardState.length === gameParams().guessLimit || (currentBoardState.length && currentBoardState.at(-1)[1] === "GGGGG")) {
@@ -5596,6 +5975,8 @@
             }
             if (currentEvent.mode === "duo") {
                 playerTurnDueTime = Date.now() + duoGuessTimeLimit(!!currentEvent.tournament);
+            } else if (currentEvent.mode === "sprint") {
+                currentSprintLastGuessTime = Date.now();
             }
             updateBanner();
         };
@@ -5833,6 +6214,7 @@
         document.querySelector("#event-description-button").addEventListener("click", toggleHelp);
         document.querySelector("#event-description-button-2").addEventListener("click", () => {
             for (let c of ["showing-settings", "showing-global-leaderboard", "showing-tournaments-panel", "showing-achievements-panel"]) {
+                document.body.classList.remove(c);
             }
             toggleHelp();
         });
@@ -6493,7 +6875,7 @@
         // A tournament can only be started if the current time is inside a "tournament window", which is a tournament's set start time (what the countdown shows) plus a few minutes in case the first player arrives late. Each event mode also gets its own start-able window, to help prevent a single player's reload of the page always restarting the tournament from the first event over again
         const DEV_MOCK_TOURNAMENT = (() => {
             let d = new Date();
-            return new Date(2026, 10, 13, 19).getTime();
+            return new Date(2026, 11, 29, 22).getTime();
             // return Date.now() + 23000; //+ 25 * 3600000 + 5000;
             // return new Date(d.getFullYear(), d.getMonth(), d.getDate(), 20, 9, 40).getTime();
         })();
@@ -6744,6 +7126,7 @@
                         if (t) {
                             currentTournament = generateTournament(t);
                             let tournamentEventIndex = Math.floor((serverNow - t) / TOURNAMENT_EVENT_WINDOW);
+                            console.assert(tournamentEventIndex >= 0 && tournamentEventIndex < 6);
                             if (tournamentEventIndex === 0) {
                                 return { id: -1, mode: "welcome", tournament: t };
                             }
@@ -7367,7 +7750,9 @@
                         lastOpponentGuessTime = Date.now();
                         playerWinningGuessPending = false;
                     }
-                    initializeGameRecords();
+                    if (!startingNewGameInCircuit) {
+                        initializeGameRecords();
+                    }
                 } else if (uid === currentUid) {
                     // Current player is the only user who just pressed play to started the first event
                     room.send({
@@ -7420,6 +7805,8 @@
                         if (p === currentPlayer) {
                             currentScore = d.score;
                             currentPlayerDone = true;
+                            currentEventBirdieStreak = 0;
+                            currentEventEagleStreak = 0;
                             if (showPanel) {
                                 setTimeout(() => {
                                     if (currentPlayerDone) {
@@ -7703,6 +8090,8 @@
                         showNotification(`${formatEventName(currentEvent)} is over`, "Come get ready for the next challenge!");
                     }
                     if (!startUpcoming && (currentEvent.mode === "arena" ? playerWinningGuessPending || currentBoardState.at(-1)?.at(1) !== "GGGGG" : !currentPlayerDone)) {
+                        currentEventBirdieStreak = 0;
+                        currentEventEagleStreak = 0;
                         showAlert(`<b>${target}</b>`);
                         showingTargetAlert = true;
                         setTimeout(() => {
@@ -7728,7 +8117,7 @@
                     }
                 }
                 if (!isUpcomingEventNewGameInCircuit && currentEvent.mode !== "welcome") {
-                    // Update global and room leaderboards
+                    // Update global and room leaderboards, and stats
                     (async () => {
                         let numNewPlayers = playersOrderedByEntrance.reduce((a, p) => a + !roomLeaderboardDataByPlayer.has(p), 0);
                         for (let [p, d] of roomLeaderboardDataByPlayer) {
@@ -7750,6 +8139,8 @@
                             items: [],
                         };
                         let outranked = 0;
+                        let currentPlayerWon;
+                        let currentPlayerXP;
                         for (let i = sortedPlayers.length - 1; i >= 0; --i) {
                             let [displayName, leaderboardData, players] = sortedPlayers[i];
                             let { score, solved, failed, playtime } = getShortScoreForGlobalLeaderboard(currentEvent.mode, leaderboardData.score);
@@ -7759,6 +8150,10 @@
                                 // FIXME: Find out why this could happen; it happened at end of Golf when the only player (me) had disconnected once, and two players showed up on the final leaderboard, me (gold) and undefined (silver)
                                 console.assert(false, players);
                                 continue;
+                            }
+                            if (players.some((p) => p === currentPlayer)) {
+                                currentPlayerWon = i === 0 && sortedPlayers.length > 1;
+                                currentPlayerXP = xp;
                             }
                             if (currentEvent.mode === "duo") {
                                 item.team = players.map((p) => ({ player: p, visible: !playersWithdrawnFromGlobalLeaderboard.has(p) }));
@@ -7781,14 +8176,38 @@
                             }
                             outranked += players.length;
                         }
-                        if (isInPrivateRoom || uid !== currentUid) {
+                        if (isInPrivateRoom) {
                             return;
                         }
-                        readStatsData(STATS_CATEGORIES.rarestCollectedBadgeByCategory)?.[ACHIEVEMENT_CATEGORIES.challenges];
-                        if (!GLOBAL_LEADERBOARD_BACKEND_URL) {
-                            return;
+                        if (playerByUid.has(currentUid)) {
+                            updateDoneChallengeStats();
+                            updateEndedChallengeStats(currentPlayerWon, currentPlayerXP);
+                            if (currentEvent.tournament && roomLeaderboardDataByPlayer.get(currentPlayer)?.[ROOM_SCORE_KEY.completedChallenges] === EVENT_MODES.length) {
+                                let tournamentsCompleted = readAndUpdateStatsData(STATS_CATEGORIES.tournamentsCompleted, (x) => (x || 0) + 1);
+                                for (let i = 0; i < 3; ++i) {
+                                    if (tournamentsCompleted < ACHIEVEMENT_THRESHOLDS[ACHIEVEMENT_CATEGORIES.tournaments][i]) {
+                                        break;
+                                    }
+                                    collectAchievementTier(ACHIEVEMENT_CATEGORIES.tournaments, i + 1);
+                                }
+                                readAndUpdateStatsData(STATS_CATEGORIES.lastCompletedTournamentWeekend, (lastCompletedWeekend) => {
+                                    let currentWeekend = weekendForTournament(currentTournament.time);
+                                    if (lastCompletedWeekend === currentWeekend) {
+                                        return undefined;
+                                    }
+                                    let currentStreak = readAndUpdateStatsData(STATS_CATEGORIES.tournamentsStreak, (x) => (lastCompletedWeekend === currentWeekend - 7 * 86400000) * x + 1);
+                                    readAndUpdateStatsData(STATS_CATEGORIES.tournamentsMaxStreak, (x) => Math.max(x || 0, currentStreak));
+                                    if (currentStreak >= ACHIEVEMENT_THRESHOLDS[ACHIEVEMENT_CATEGORIES.tournaments][3]) {
+                                        collectAchievementTier(ACHIEVEMENT_CATEGORIES.tournaments, 4);
+                                    }
+                                    return currentWeekend;
+                                });
+                            }
                         }
                         // This event-end message's sender reports score data to the global leaderboard since they're the most likely to be available, having suggested the event's ending
+                        if (uid !== currentUid || !GLOBAL_LEADERBOARD_BACKEND_URL) {
+                            return;
+                        }
                         let newData = await (
                             await fetch(GLOBAL_LEADERBOARD_BACKEND_URL, {
                                 method: "POST",
@@ -7823,7 +8242,7 @@
                     if (currentEvent.mode === "welcome") {
                         return POST_WELCOME_DELAY / (isDev ? 2 : 1);
                     }
-                    return isDev ? 5000 << 14 : playerByUid.size === 1 ? 15000 : 20000;
+                    return isDev ? 5000 << 1 : playerByUid.size === 1 ? 15000 : 20000;
                 })();
                 upcomingEventStartTime = Date.now() + upcomingDelay;
                 if (!isUpcomingEventNewGameInCircuit && currentEvent.tournament !== upcomingEvent.tournament) {
