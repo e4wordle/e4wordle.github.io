@@ -1641,7 +1641,7 @@
             <div id="event-text-container">
                 <div id="event-name-container">
                     <div id="event-name">
-                        <span class="material-symbols-outlined" id="event-logo-2">waving_hand</span>
+                        <span class="material-symbols-outlined" id="event-logo-2"></span>
                         <span id="event-name-text">Welcome</span>
                     </div>
                     <div class="event-description-button clickable" id="event-description-button" title="Show rule details">
@@ -7707,9 +7707,9 @@
                     currentPlayerDone = isWaitingForPairing;
                     currentPlayerWaitingForOthers = false;
                     currentScore = score;
+                    initializeGameRecords();
                 }
                 updateBanner();
-                initializeGameRecords();
                 if (currentEventEnded || currentEvent.mode === "welcome") {
                     showEventTransitionPanel({ playerJustEntered: true });
                     return;
