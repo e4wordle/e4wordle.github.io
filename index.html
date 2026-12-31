@@ -41,12 +41,6 @@
     b {
         font-weight: 600;
     }
-    i {
-        font-weight: 300;
-        b {
-            font-weight: 500;
-        }
-    }
     .no-wrap {
         white-space: nowrap;
         overflow: hidden;
@@ -492,6 +486,7 @@
         color: #fff;
         text-wrap: nowrap;
         user-select: none;
+        pointer-events: none;
         opacity: 0;
         z-index: 5;
     }
@@ -517,6 +512,7 @@
     }
     #event-info {
         display: flex;
+        align-items: center;
         gap: 6px;
     }
     #event-logo {
@@ -538,7 +534,7 @@
         flex: 1;
     }
     #event-description {
-        font-size: 11px;
+        font-size: 12px;
     }
     .event-description-button {
         cursor: pointer;
@@ -773,6 +769,12 @@
             color: var(--panel-foreground-color);
         }
     }
+    .panel i {
+        font-weight: 300;
+        b {
+            font-weight: 500;
+        }
+    }
     #start-panel {
         color: var(--heading-foreground-color);
     }
@@ -948,6 +950,70 @@
             }
         }
     }
+    #tournaments-panel-schedule-table {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+    }
+    .tournaments-panel-tournament-item {
+        width: 100%;
+        min-height: 54px;
+        text-align: start;
+        display: flex;
+        gap: 8px;
+        .tournament-icon {
+            font-size: 32px;
+        }
+        .tournament-contents {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .tournament-title {
+            display: flex;
+            gap: 2px;
+            .tournament-label {
+                margin-inline-end: 6px;
+            }
+            .tournament-modes {
+                display: flex;
+                align-items: center;
+                gap: 2px;
+                > .material-symbols-outlined {
+                    font-size: 16px;
+                }
+            }
+        }
+        .tournament-timing {
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+            > :nth-child(1) {
+                font-size: 13px;
+            }
+            > .countdown {
+                font-size: 11px;
+                user-select: none;
+            }
+        }
+        .tournament-winners {
+            font-size: 12px;
+            display: none /* flex */;
+            gap: 8px;
+            .tournament-winner-item {
+                display: flex;
+                align-items: center;
+                gap: 4px;
+                .final-leaderboard-top-item {
+                    width: 6px;
+                    height: 6px;
+                }
+            }
+        }
+    }
     #help {
         position: absolute;
         left: 8px;
@@ -1035,6 +1101,11 @@
     body.showing-achievements-panel {
         #achievements-panel {
             display: unset;
+        }
+    }
+    body:not(.showing-achievements-panel) {
+        #stats-record-panel {
+            display: none !important;
         }
     }
     body {
@@ -1261,6 +1332,7 @@
         }
         #event-description {
             font-size: 10px;
+            font-weight: 300;
         }
         #event-description-button {
             display: none;
@@ -1272,7 +1344,7 @@
             display: flex;
             margin-top: 2px;
             gap: 4px;
-            max-height: 48px;
+            max-height: 40px;
         }
         .mobile-button {
             padding: 8px 5px;
@@ -1385,7 +1457,7 @@
             --heading-foreground-color: white;
         }
         i {
-            font-weight: 200;
+            font-weight: 300;
         }
         button {
             border-color: hsl(0, 0%, 41.7%);
@@ -1455,6 +1527,9 @@
         .panel {
             filter: drop-shadow(0 8px 32px #000);
             background: hsl(0, 0%, 12.5%);
+        }
+        .panel i {
+            font-weight: 200;
         }
         #start-panel {
             color: white;
@@ -1576,7 +1651,7 @@
                         <span class="material-symbols-outlined">info</span>
                     </div>
                 </div>
-                <em id="event-description"></em>
+                <i id="event-description"></i>
             </div>
             <div class="mobile-button-container">
                 <button class="mobile-button" id="achievements-panel-button-2" title="Leaderboard">
@@ -1697,15 +1772,14 @@
                         <button id="start-panel-global-leaderboard-button" class="key" style="font-weight: normal; font-size: 14px; padding: 4px">
                             <div style="display: flex; flex-direction: column; gap: 2px">
                                 <b style="font-size: 12px">Leaderboard</b>
-                                <div style="font-size: 10px">Daily ranking: #4</div>
+                                <div id="start-panel-global-leaderboard-button-description" style="font-size: 10px">— daily players</div>
                             </div>
                         </button>
                         <button id="start-panel-tournaments-panel-button" class="key" style="font-weight: normal; font-size: 14px; padding: 4px">
                             <div style="display: flex; flex-direction: column; gap: 2px">
                                 <b style="font-size: 12px">Tournaments</b>
-                                <div style="font-size: 10px; display: flex; align-items: center; justify-content: center; gap: 2px">
-                                    <span class="material-symbols-outlined" style="font-size: 1.19em; margin-inline-start: -2px">category</span>
-                                    Sat 10:30pm
+                                <div id="start-panel-tournaments-panel-button-description" style="font-size: 10px">
+                                    <div style="display: flex; align-items: center; justify-content: center; gap: 2px">—</div>
                                 </div>
                             </div>
                         </button>
@@ -1720,7 +1794,7 @@
                 <div id="start-panel-next-tournament-section" style="width: 100%; color: var(--panel-foreground-color); display: none">
                     <div style="display: flex; flex-direction: column; gap: 4px">
                         <div class="divider"></div>
-                        <b id="start-panel-next-tournament-title" style="margin-block: 8px; font-size: 13px"><span>Next</span> Weekly Tournament</b>
+                        <b id="start-panel-next-tournament-title" style="margin-block: 8px; font-size: 13px"><span>Next</span> Weekend Tournament</b>
                         <div id="start-panel-next-tournament-date">--</div>
                         <div id="start-panel-next-tournament-in" style="font-size: 11px">&nbsp;</div>
                     </div>
@@ -1864,7 +1938,7 @@
     </div>
     <div class="" id="between-events-panel" style="display: none; margin: 8px -4px">
         <div class="tournament-start-related" style="width: 288px; display: flex; flex-direction: column; align-items: center; gap: 12px">
-            <div class="glow-green" id="tournament-start-title" style="color: var(--heading-foreground-color); font-weight: 600; font-size: 16px; margin-bottom: 4px"><span>“SWIFT” </span>Weekly Tournament</div>
+            <div class="glow-green" id="tournament-start-title" style="color: var(--heading-foreground-color); font-weight: 600; font-size: 16px; margin-bottom: 4px"><span>“SWIFT” </span>Weekend Games</div>
             <div id="tournament-start-date" style="font-size: 12px">Saturday, October 24, 10:30pm</div>
             <div style="font-size: 11px">6 challenges • Est. 30 minutes</div>
             <div id="tournament-start-agenda" style="display: flex; flex-direction: column; gap: 8px; margin-block: 4px">
@@ -2005,7 +2079,13 @@
         </div>
     </div>
 </div>
-<div id="tournaments-panel" class="panel">tournaments!!</div>
+<div id="tournaments-panel" class="panel">
+    <div style="margin-block-end: 12px; display: flex; flex-direction: column; align-items: center; gap: 8px; width: 300px; text-align: center">
+        <h3 style="font-weight: normal; margin-block: 0 0.667em">Weekend Tournaments</h3>
+        <div id="tournaments-panel-schedule-table"></div>
+    </div>
+    <button id="tournaments-panel-ok-button" style="width: 100%; font-weight: normal; font-size: 14px">Close</button>
+</div>
 <div id="achievements-panel" class="panel">
     <div style="display: flex; flex-direction: column; align-items: center; gap: 12px; width: 300px; height: 378px; text-align: center">
         <div id="achievements-table" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 5px"></div>
@@ -2593,7 +2673,6 @@
             [ACHIEVEMENT_CATEGORIES.others]: [14, 14, 14, 14],
             // #endregion
         };
-
         let selectedAchievementCategory;
         let selectedAchievementTier;
         let statsDataKey = (category) => category + "Stats";
@@ -2665,6 +2744,7 @@
             }
         };
         const FLAIR_HTML_BY_TIER = ["", '<span class="material-symbols-outlined" style="font-size: 100%; transform: scale(0.938) translateY(0.0234em)" title="Bronze Completionist">chess_pawn</span>', '<span class="material-symbols-outlined" style="font-size: 100%" title="Silver Completionist">chess_knight</span>', '<span class="material-symbols-outlined" style="font-size: 100%; transform: scale(1.062) translateY(0.0234em)" title="Gold Completionist">chess_queen</span>', '<span class="material-symbols-outlined icon-filled record-indicator-0 glow-green" style="font-size: 100%; transform: scale(1.062) translateY(0.0234em)" title="Jade Completionist">chess_queen</span>'];
+        let updateTournamentsPanel;
         let initializeGlobalPanels = () => {
             let lastFetchedGlobalLeaderboardData;
             try {
@@ -2917,7 +2997,7 @@
                     tiers: [
                         {
                             label: "Steady",
-                            description: `<i>Solve <b>36</b> Wordles in a row.</i>`,
+                            description: `<i>Solve <b>36</b> Wordles in a row (without losing on guesses).</i>`,
                             icon: `<i class="ri-target-line"></i>`,
                         },
                         {
@@ -2941,7 +3021,7 @@
                     tiers: [
                         {
                             label: "1. STARE",
-                            description: `<i>Complete <b>8</b> challenges with the same opener.</i>`,
+                            description: `<i>Complete <b>8</b> challenges using your favorite opener for every Wordle.</i>`,
                             icon: `<span class="material-symbols-outlined">chess_pawn</span>`,
                         },
                         {
@@ -3178,7 +3258,7 @@
                 for (let { category } of ACHIEVEMENT_DISPLAY_DATA) {
                     let completedTier = readStatsData(STATS_CATEGORIES.rarestCollectedBadgeByCategory)?.[category] || 0;
                     let X = +settings.alwaysHardMode | (+(settings.theme !== "auto") << 1) | (+(settings.sound || settings.notifications) << 2);
-                    if (X > completedTier) {
+                    if (isDev && X > completedTier) {
                         completedTier = X;
                         if (completedTier > 4) {
                             completedTier = Math.floor(new Math.seedrandom(321 + category)() * 4 + 0.5);
@@ -3273,12 +3353,6 @@
                     let done = selectedCategoryCompletedTier >= selectedTier;
                     let { label, description } = (() => {
                         switch (selectedAchievementCategory) {
-                            case ACHIEVEMENT_CATEGORIES.opener: {
-                                if (!selectedCategoryCompletedTier) {
-                                    return { label: "1. ???" };
-                                }
-                                break;
-                            }
                             case ACHIEVEMENT_CATEGORIES.wordleRarities: {
                                 if (selectedCategoryCompletedTier < Math.min(3, selectedTier)) {
                                     return {};
@@ -3309,7 +3383,7 @@
                             ans.description += "<i>(This unlocks a special flair.)</i>";
                         }
                         if (selectedAchievementCategory === ACHIEVEMENT_CATEGORIES.opener) {
-                            ans.label = ans.label.replace(/STARE/g, favoriteOpenerStatsData);
+                            ans.label = ans.label.replace(/STARE/g, favoriteOpenerStatsData || "???");
                             ans.description = ans.description.replace(/STARE/g, favoriteOpenerStatsData).replace(/42/g, +readStatsData(STATS_CATEGORIES.openerGoldThreshold));
                         }
                         return ans;
@@ -3318,7 +3392,7 @@
                     document.querySelector("#achievements-description").innerHTML = description || "<i>???</i>";
                     let statsTableEl = document.querySelector("#achievements-details-stats-table");
                     statsTableEl.innerHTML = (() => {
-                        if (selectedAchievementCategory !== ACHIEVEMENT_CATEGORIES.challengeRarities && labelEl.textContent.endsWith("???")) {
+                        if (selectedAchievementCategory !== ACHIEVEMENT_CATEGORIES.challengeRarities && !label) {
                             return "???";
                         }
                         // #region
@@ -3359,7 +3433,6 @@
                         let streakHTML = (x, hasFire) => `<div>${x.toLocaleString("en-US")}${hasFire ? ` <span class="material-symbols-outlined glow-red" style="font-size: 17px; position: absolute; margin-inline-start: 2px">mode_heat</span>` : ""}</div>`;
                         switch (selectedAchievementCategory) {
                             case ACHIEVEMENT_CATEGORIES.challenges: {
-                                const MODE_ORDER = ["golf", "sprint", "circuit", "arena", "factory", "duo"];
                                 let modeIcon = (mode, icon = undefined) => `
                                     <span class="material-symbols-outlined" style="font-size: 1em; transform: scale(${mode === "circuit" ? 1.125 : mode === "arena" ? 0.938 : 1})">
                                         ${icon || ICON_BY_MODE[mode]}
@@ -3368,7 +3441,7 @@
                                 if (selectedTier === 1) {
                                     let s =
                                         (readStatsData(STATS_CATEGORIES.modesDiscovered) || [])
-                                            .sort((a, b) => MODE_ORDER.indexOf(a) - MODE_ORDER.indexOf(b))
+                                            .sort((a, b) => EVENT_MODES_DISPLAY_ORDER.indexOf(a) - EVENT_MODES_DISPLAY_ORDER.indexOf(b))
                                             .map((m) => `<div style="font-size: 18px; margin-block: 2px -3px">${modeIcon(m)}</div>`)
                                             .join("") || "—";
                                     return `
@@ -3380,7 +3453,7 @@
                                 } else {
                                     let k = selectedTier === 2 ? STATS_CATEGORIES.modesCompleted : selectedTier === 3 ? STATS_CATEGORIES.modesWon : STATS_CATEGORIES.modesWonWithOpener;
                                     let d = readStatsData(k, [selectedTier]) || {};
-                                    let a = MODE_ORDER.map((m) => [m, d[m] || 0]);
+                                    let a = EVENT_MODES_DISPLAY_ORDER.map((m) => [m, d[m] || 0]);
                                     let _formatNumber = (x) => {
                                         const L = [
                                             [1e9, "G"],
@@ -3683,14 +3756,16 @@
                             }
                             case ACHIEVEMENT_CATEGORIES.opener: {
                                 if (selectedTier === 1) {
+                                    let challengesByOpener = readStatsData(STATS_CATEGORIES.challengesByOpener) || {};
+                                    let entry = done ? [favoriteOpenerStatsData, challengesByOpener[favoriteOpenerStatsData] || 0] : Object.entries(challengesByOpener).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0] || ["—", 0];
                                     return `
                                         <div>
-                                            <div>Favorite Opener</div>
-                                            <div>${favoriteOpenerStatsData}</div>
+                                            <div>${done ? "Favorite" : "Candidate"} Opener</div>
+                                            <div>${entry[0]}</div>
                                         </div>
                                         <div>
                                             <div>Completed</div>
-                                            ${scoreHTML(readStatsData(STATS_CATEGORIES.challengesByOpener)?.[favoriteOpenerStatsData] || 0, threshold)}
+                                            ${scoreHTML(entry[1], threshold)}
                                         </div>
                                     `;
                                 } else if (selectedTier === 2) {
@@ -3798,6 +3873,7 @@
                             }
                             case ACHIEVEMENT_CATEGORIES.tournaments: {
                                 if (selectedTier <= 3) {
+                                    let infoHTML = tournamentInfoHTMLForButtonDescription();
                                     return `
                                         ${
                                             selectedTier === 1 && !done
@@ -3810,14 +3886,9 @@
                                                 `
                                         }
                                         <div>
-                                            <div>Next Tournament</div>
+                                            <div>${infoHTML.includes("Ongoing") ? "Current" : "Next"} Tournament</div>
                                             ${scoreHTML({
-                                                score: `
-                                                    <div style="transform: scale(0.938); display: flex; align-items: center; justify-content: center; gap: 2px">
-                                                        <span class="material-symbols-outlined" style="font-size: 1.19em; margin-inline-start: -2px">category</span>
-                                                        <span>Sat 10:30pm</span>
-                                                    </div>
-                                                `,
+                                                score: infoHTML,
                                                 record: () => {
                                                     toggleGlobalPanel("tournaments-panel");
                                                 },
@@ -3923,6 +3994,10 @@
                         updateAchievementsPanel();
                         break;
                     }
+                    case "tournaments-panel": {
+                        updateTournamentsPanel();
+                        break;
+                    }
                     default: {
                         break;
                     }
@@ -3941,6 +4016,7 @@
                     let el = document.querySelector(l);
                     el?.addEventListener("click", () => {
                         if (el.id === "achievements-panel-ok-button" && selectedAchievementCategory) {
+                            // Repurposed as Back button
                             selectedAchievementCategory = undefined;
                             updateAchievementsPanel();
                             return;
@@ -3966,6 +4042,61 @@
                     updateGlobalLeaderboardPanel();
                 });
             }
+
+            updateTournamentsPanel = () => {
+                let panel = document.querySelector("#tournaments-panel");
+                let table = panel.querySelector("#tournaments-panel-schedule-table");
+                let tournament = currentTournament || nextTournament;
+                let ongoing = tournament?.time <= Date.now() + NORMAL_TRANSITION_PANEL_PRE_TOURNAMENT_DURATION;
+                table.innerHTML = `
+                    <div class="divider"></div>
+                    <div class="no-wrap tournaments-panel-tournament-item">
+                        <div class="tournament-icon">
+                            <span class="material-symbols-outlined" style="transform: scale(1.125)">category</span>
+                        </div>
+                        <div class="tournament-contents">
+                            <div class="tournament-title">
+                                <b class="tournament-label">Weekend Games</b>
+                                <span style="margin-inline-end: -3px">(</span>
+                                <div class="tournament-modes">
+                                    ${EVENT_MODES_DISPLAY_ORDER.map((m) => ICON_HTML_BY_MODE[m]).join("")}
+                                </div>
+                                <span>)</span>
+                            </div>
+                            <div class="tournament-timing">
+                                <div>${tournament ? `${formatTournamentDate(tournament.time)} at ${formatTournamentTime(tournament.time, true)}` : "—"}</div>
+                                <div class="countdown">${formatTournamentCountdown(tournament?.time)}</div>
+                            </div>
+                            <div class="tournament-winners">
+                                <div class="tournament-winner-item">
+                                    <div class="final-leaderboard-top-item rank-1"></div>
+                                    <b>Lorem Ipsum</b>
+                                </div>
+                                <div class="tournament-winner-item">
+                                    <div class="final-leaderboard-top-item rank-2 empty"></div>
+                                    <b>—</b>
+                                </div>
+                                <div class="tournament-winner-item">
+                                    <div class="final-leaderboard-top-item rank-3 empty"></div>
+                                    <b>—</b>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="divider"></div>
+                    <div class="tournaments-panel-tournament-item">
+                        <span style="margin: auto; opacity: 0.5">TBA</span>
+                    </div>
+                    <div class="divider"></div>
+                    <div class="tournaments-panel-tournament-item">
+                        <span style="margin: auto; opacity: 0.5">TBA</span>
+                    </div>
+                    <div class="divider"></div>
+                    <div class="tournaments-panel-tournament-item">
+                        <span style="margin: auto; opacity: 0.5">TBA</span>
+                    </div>
+                `;
+            };
 
             updateGlobalLeaderboardPanel = () => {
                 let panel = document.querySelector("#global-leaderboard");
@@ -4095,6 +4226,7 @@
                 if (playerIndex !== -1 && playerItem) {
                     let { opener, team, score } = playerItem;
                     footerEl.style.display = "";
+                    // FIXME: This also needs flair
                     footerEl.innerHTML = itemEl([`You${team ? ` + ${BOT_NAME}` : ""}`, opener || "–", ...score], playerIndex);
                 } else {
                     footerEl.style.display = "none";
@@ -6306,6 +6438,7 @@
             randomizeNickname();
         });
         const EVENT_MODES = ["factory", "duo", "arena", "circuit", "sprint", "golf"];
+        const EVENT_MODES_DISPLAY_ORDER = ["golf", "sprint", "circuit", "arena", "factory", "duo"];
         let createEvent = (options = {}) => {
             options = {
                 mode: undefined,
@@ -6378,7 +6511,7 @@
             }
             if (event.mode === "welcome" && event.tournament) {
                 let o = generateTournament(event.tournament).tournamentOpener;
-                eventName += `${o ? `“${o}”` : "Weekly"} Tournament`;
+                eventName += `${o ? `“${o}”` : "Weekend"} Games`;
             } else {
                 eventName += `${event.mode.charAt(0).toUpperCase()}${event.mode.slice(1)}`;
             }
@@ -6400,9 +6533,18 @@
             golf: "sports_golf",
             welcome: "waving_hand",
         };
-        let eventIcon = (e) => {
-            if (e.mode === "welcome" && e.tournament) {
-                return "trophy";
+        const ICON_HTML_BY_MODE = {
+            factory: '<span class="material-symbols-outlined" style="font-size: 1em">conveyor_belt</span>',
+            duo: '<span class="material-symbols-outlined" style="font-size: 1em">group</span>',
+            circuit: '<span class="material-symbols-outlined" style="font-size: 1em; transform: scale(1.125)">sports_score</span>',
+            arena: '<span class="material-symbols-outlined" style="font-size: 1em; transform: scale(0.9375)">swords</span>',
+            golf: '<span class="material-symbols-outlined" style="font-size: 1em">sports_golf</span>',
+            sprint: '<span class="material-symbols-outlined" style="font-size: 1em">sprint</span>',
+            welcome: '<span class="material-symbols-outlined" style="font-size: 1em">waving_hand</span>',
+        };
+        let eventIcon = (e, forButton = false) => {
+            if (forButton ? e.tournament : e.mode === "welcome" && e.tournament) {
+                return "category";
             }
             return ICON_BY_MODE[e.mode];
         };
@@ -6426,7 +6568,7 @@
             helpContentsEl.innerHTML = "";
             let tournamentEventDescription = event.tournament
                 ? `
-                    <p>(Weekly tournament challenge ${event.tournamentEventIndex + 1} of ${EVENT_MODES.length})</p>
+                    <p>(Weekend Games challenge ${event.tournamentEventIndex + 1} of ${EVENT_MODES.length})</p>
                 `
                 : "";
             let openerAndHandModeDescription = "";
@@ -7000,6 +7142,21 @@
                 month: longMonth ? "long" : "short",
                 day: "numeric",
             }).format(t);
+        let formatTournamentCountdown = (t) => {
+            if (!t) {
+                return "";
+            }
+            let now = Date.now();
+            if (t <= now + NORMAL_TRANSITION_PANEL_PRE_TOURNAMENT_DURATION) {
+                return '<span class="record-indicator">(Ongoing)</span>';
+            }
+            t -= now;
+            let d = Math.floor(t / 86400000);
+            let h = t >= 25 * 3600000 ? Math.floor((t % 86400000) / 3600000) : Math.floor(t / 3600000);
+            let m = Math.floor((t % 3600000) / 60000);
+            let s = Math.floor((t % 60000) / 1000);
+            return `(in ${t >= 25 * 3600000 ? `${d} ${d === 1 ? "day" : "days"}, ${h} ${h === 1 ? "hour" : "hours"}` : `${h.toString().padStart(2, "0")}:${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`})`;
+        };
         let showCurrentEventAsTournament = () => {
             let t = currentTournament.time;
             currentEvent = { id: -1, mode: "welcome", tournament: t };
@@ -8273,7 +8430,7 @@
                     if (currentEvent.mode === "welcome") {
                         return POST_WELCOME_DELAY / (isDev ? 2 : 1);
                     }
-                    return isDev ? 5000 << 1 : playerByUid.size === 1 ? 15000 : 20000;
+                    return isDev ? 5000 << 16 : playerByUid.size === 1 ? 15000 : 20000;
                 })();
                 upcomingEventStartTime = Date.now() + upcomingDelay;
                 if (!isUpcomingEventNewGameInCircuit && currentEvent.tournament !== upcomingEvent.tournament) {
@@ -8353,14 +8510,12 @@
         });
         let startPanelBottomLabel = document.querySelector("#start-panel-bottom-label");
         let updateStartPanelUserCountLabel = () => {
-            if (isInPrivateRoom) {
-                let u = joinedRoom ? totalUsers || 1 : "–";
-                startPanelBottomLabel.innerHTML = `<b>${u}</b> ${u === 1 ? "player" : "players"} in private room`;
-                startPanelBottomLabel.style.display = "";
-            } else {
-                let u = globalLeaderboardData ? globalLeaderboardData?.day?.players || 0 : "–";
-                startPanelBottomLabel.innerHTML = `<b>${u}</b> ${u === 1 ? "player" : "players"} competed today`;
+            if (!isInPrivateRoom) {
+                return;
             }
+            let u = joinedRoom ? totalUsers || 1 : "–";
+            startPanelBottomLabel.innerHTML = `<b>${u}</b> ${u === 1 ? "player" : "players"} in private room`;
+            startPanelBottomLabel.style.display = "";
         };
         let updateStartPanel = () => {
             if (document.querySelector("#start-panel").style.display === "none") {
@@ -8377,7 +8532,7 @@
                       : "Join"
                   : `
                         <span class="material-symbols-outlined" style="font-size: 1.33em; margin-inline: -2px 4px; transform: translateY(0.5px)">${eventIcon(currentEventToShowInfo())}</span>
-                        ${document.body.classList.contains("tournament-themed") ? "Join Tournament" : "Play"}
+                        ${document.body.classList.contains("tournament-themed") ? "Join Weekend Games" : "Play"}
                     `;
             document.querySelector("#start-panel-extra-options").style.display = !isInPrivateRoom ? "" : "none";
             copyRoomLinkButton.style.display = isInPrivateRoom ? "" : "none";
@@ -8389,6 +8544,16 @@
                 let totalBadges = Object.values(readStatsData(STATS_CATEGORIES.rarestCollectedBadgeByCategory) || {}).reduce((a, x) => a + x, 0);
                 return `${totalBadges} ${totalBadges === 1 ? "badge" : "badges"} collected`;
             })();
+            if (globalLeaderboardData) {
+                document.querySelector("#start-panel-global-leaderboard-button-description").innerHTML = (() => {
+                    let i = globalLeaderboardData.day.overall.findIndex((x) => x.player === localStorage.getItem("nickname"));
+                    if (i === -1) {
+                        let u = globalLeaderboardData.day.players;
+                        return `${u.toLocaleString("en-US")} daily ${u === 1 ? "player" : "players"}`;
+                    }
+                    return `Daily ranking: #${(i + 1).toLocaleString("en-US")}`;
+                })();
+            }
             updateStartPanelUserCountLabel();
             updateStartPanelTournamentInfo();
         };
@@ -8412,7 +8577,40 @@
             startPanelNextTournamentSection.querySelector("#start-panel-next-tournament-title span").textContent = ongoing ? "Ongoing: " + openerText : openerText || "Next";
             startPanelNextTournamentSection.querySelector("#start-panel-next-tournament-date").textContent = ongoing ? "Join to compete now!" : `${formatTournamentDate(tournament.time)} at ${formatTournamentTime(tournament.time, true)}`;
             startPanelNextTournamentInLabel.style.display = ongoing ? "none" : "";
+            updateTournamentsPanel();
             updateCountdownInPanel();
+        };
+        let tournamentInfoHTMLForButtonDescription = (allowCountdown = false) => {
+            let tournament = currentTournament || nextTournament;
+            if (!tournament) {
+                return "—";
+            }
+            let timeText = (() => {
+                let x = Date.now();
+                if (tournament.time <= x + NORMAL_TRANSITION_PANEL_PRE_TOURNAMENT_DURATION) {
+                    return '<b class="record-indicator">Ongoing</b>';
+                }
+                let t = formatTournamentTime(tournament.time);
+                let h = Math.floor((tournament.time - x) / 3600000);
+                if (allowCountdown) {
+                    if (!h) {
+                        let m = Math.floor(((tournament.time - x) % 3600000) / 60000);
+                        let s = Math.floor(((tournament.time - x) % 60000) / 1000);
+                        return `${t} (in ${m}:${s.toString().padStart(2, "0")})`;
+                    }
+                }
+                if (tournament.time < x + 24 * 3600000) {
+                    return allowCountdown ? `${t} (in ${h}h)` : t;
+                }
+                let d = formatTournamentDate(tournament.time);
+                return `${d.slice(0, 3)} ${t}`;
+            })();
+            return `
+                <div style="display: flex; align-items: center; justify-content: center; gap: 2px">
+                    <span class="material-symbols-outlined" style="font-size: 1.19em; margin-inline-start: -2px">category</span>
+                    <span>${timeText}</span>
+                </div>
+            `;
         };
         let checkAutoReloadForTournamentTimeout = (now) => {
             if (isInPrivateRoom || playerByUid.size || playerByUid.has(currentUid)) {
@@ -8750,7 +8948,7 @@
             if (forTournamentEndScreen) {
                 let o = currentTournament.tournamentOpener;
                 let p = sortedRoomLeaderboard[0][1][ROOM_SCORE_KEY.points];
-                addChatMessage(sortedRoomLeaderboard[0][0], `won ${o ? `“${o}” ` : ""}Weekly Tournament${p ? ` with ${p} ${p === 1 ? "point" : "points"}` : ""}`, "player-won");
+                addChatMessage(sortedRoomLeaderboard[0][0], `won ${o ? `“${o}” ` : ""}Weekend Games${p ? ` with ${p} ${p === 1 ? "point" : "points"}` : ""}`, "player-won");
             } else if (currentEvent.mode !== "welcome" && !startingNewGameInCircuit && !playerJustEntered && document.querySelector("#between-events-panel").style.display === "none") {
                 addChatMessage(sortedPlayers[0][0], `won ${formatEventName(currentEvent)} ${formatShortScoreDescription(currentEvent.mode, sortedPlayers[0][1].score)}`, "player-won");
             }
@@ -8971,7 +9169,7 @@
             if (isInPrivateRoom || currentEvent.tournament) {
                 document.querySelector("#room-leaderboard-title").innerHTML = forTournamentEndScreen
                     ? `
-                        Tournament <span class="material-symbols-outlined" style="font-size: 18px; transform: translateY(3px)">trophy</span> Standings
+                        Tournament <span class="material-symbols-outlined" style="font-size: 18px; transform: translateY(3px)">category</span> Standings
                     `
                     : `
                         Challenge ${currentEvent.tournament ? currentEvent.tournamentEventIndex + 1 : Math.max(...[...roomLeaderboardDataByPlayer.values()].map((s) => s[ROOM_SCORE_KEY.completedChallenges]))} <span class="material-symbols-outlined" style="font-size: 18px; transform: translateY(3px)">trophy</span> Standings
@@ -9011,7 +9209,7 @@
             xpEl.style.display = playerJustEntered || isInPrivateRoom || (isLastTournamentEvent && sortedPlayers.length === 1) ? "none" : "";
             panel.querySelector("#next-event-countdown span").textContent = upcomingEvent.tournamentEventIndex === EVENT_MODES.length - 1 ? "Final challenge" : "Next up";
             let nextEventInfoEl = panel.querySelector("#next-event-info");
-            nextEventInfoEl.querySelector("span").textContent = (currentEvent.tournament && !upcomingEvent.tournament && !forTournamentEndScreen) || (!currentEvent.tournament && upcomingEvent.tournament) ? "trophy" : eventIcon(upcomingEvent);
+            nextEventInfoEl.querySelector("span").textContent = (currentEvent.tournament && !upcomingEvent.tournament && !forTournamentEndScreen) || (!currentEvent.tournament && upcomingEvent.tournament) ? "category" : eventIcon(upcomingEvent);
             nextEventInfoEl.querySelector("b").innerHTML = currentEvent.tournament && !upcomingEvent.tournament && !forTournamentEndScreen ? "Tournament Results" : !currentEvent.tournament && upcomingEvent.tournament ? formatEventName({ ...upcomingEvent, mode: "welcome", opener: "" }) : formatEventNameWithHardModeHTML(upcomingEvent);
             showOrHidePanel("between-events-panel");
             updateCountdownInPanel();
@@ -9112,14 +9310,14 @@
                     }
                 }, 0);
             }
-            if (document.querySelector("#start-panel").style.display !== "none" && !isInPrivateRoom && !document.body.classList.contains("tournament-themed") && nextTournament) {
-                let t = Math.max(nextTournament.time - Date.now() + 999, 0);
-                let d = Math.floor(t / 86400000);
-                let h = t >= 25 * 3600000 ? Math.floor((t % 86400000) / 3600000) : Math.floor(t / 3600000);
-                let m = Math.floor((t % 3600000) / 60000);
-                let s = Math.floor((t % 60000) / 1000);
-                startPanelNextTournamentInLabel.textContent = `(in ${t >= 25 * 3600000 ? `${d} ${d === 1 ? "day" : "days"}, ${h} ${h === 1 ? "hour" : "hours"}` : `${h.toString().padStart(2, "0")}:${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`})`;
-                return;
+            if (document.querySelector("#start-panel").style.display !== "none" && !isInPrivateRoom) {
+                document.querySelector("#start-panel-tournaments-panel-button-description").innerHTML = tournamentInfoHTMLForButtonDescription(true);
+            }
+            if (document.body.classList.contains("showing-tournaments-panel")) {
+                let countdownEl = document.querySelector("#tournaments-panel .countdown");
+                if (countdownEl) {
+                    countdownEl.innerHTML = formatTournamentCountdown((currentTournament || nextTournament)?.time);
+                }
             }
             if (!playerByUid.has(currentUid)) {
                 return;
