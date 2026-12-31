@@ -538,7 +538,7 @@
         flex: 1;
     }
     #event-description {
-        font-size: 12px;
+        font-size: 11px;
     }
     .event-description-button {
         cursor: pointer;
@@ -784,8 +784,7 @@
     #global-leaderboard,
     #tournaments-panel,
     #achievements-panel,
-    #stats-record-panel,
-    #mobile-additions-panel {
+    #stats-record-panel {
         position: absolute;
         bottom: 64px;
         padding: 24px;
@@ -1254,6 +1253,15 @@
             flex-direction: column;
             width: unset;
         }
+        #event-logo {
+            font-size: 36px;
+        }
+        #event-name {
+            font-size: 16px;
+        }
+        #event-description {
+            font-size: 10px;
+        }
         #event-description-button {
             display: none;
         }
@@ -1557,7 +1565,10 @@
             <span class="material-symbols-outlined" id="event-logo">waving_hand</span>
             <div id="event-text-container">
                 <div id="event-name-container">
-                    <div id="event-name">Welcome</div>
+                    <div id="event-name">
+                        <span class="material-symbols-outlined" id="event-logo-2">waving_hand</span>
+                        <span id="event-name-text">Welcome</span>
+                    </div>
                     <div class="event-description-button clickable" id="event-description-button" title="Show rule details">
                         <span class="material-symbols-outlined">info</span>
                     </div>
@@ -1565,9 +1576,12 @@
                         <span class="material-symbols-outlined">info</span>
                     </div>
                 </div>
-                <div id="event-description"></div>
+                <em id="event-description"></em>
             </div>
             <div class="mobile-button-container">
+                <button class="mobile-button" id="achievements-panel-button-2" title="Leaderboard">
+                    <span class="material-symbols-outlined">footprint</span>
+                </button>
                 <button class="mobile-button" id="global-leaderboard-button-2" title="Leaderboard">
                     <span class="material-symbols-outlined">leaderboard</span>
                 </button>
@@ -1616,7 +1630,6 @@
             <button id="tournaments-panel-button" title="Tournaments">
                 <span class="material-symbols-outlined">trophy</span>
             </button>
-            <div style="flex: _1; width: 4px"></div>
             <button id="settings-button" title="Settings">
                 <span class="material-symbols-outlined">settings</span>
             </button>
@@ -2106,11 +2119,6 @@
             </div>
             <button id="stats-record-panel-ok-button" style="font-weight: normal; font-size: 14px; flex: 1">Close</button>
         </div>
-    </div>
-</div>
-<div id="mobile-additions-panel" class="panel">
-    <div style="display: flex; flex-direction: column; align-items: center; gap: 12px; width: 332px">
-        <h3 style="font-weight: normal; margin-block: 0.5em">Stuff</h3>
     </div>
 </div>
 <div id="help" class="panel">
@@ -3332,6 +3340,10 @@
                             let infoButtonId = "record-info-button-" + Math.floor(Math.random() * (1 << 30));
                             requestAnimationFrame(() => {
                                 statsTableEl.querySelector("#" + infoButtonId)?.addEventListener("click", () => {
+                                    if (typeof record === "function") {
+                                        record();
+                                        return;
+                                    }
                                     statsRecordShown = record;
                                     statsRecordGameIndex = 0;
                                     statsRecordDisplay = display || "board";
@@ -3787,9 +3799,29 @@
                             case ACHIEVEMENT_CATEGORIES.tournaments: {
                                 if (selectedTier <= 3) {
                                     return `
+                                        ${
+                                            selectedTier === 1 && !done
+                                                ? ""
+                                                : `
+                                                    <div>
+                                                        <div>Completed</div>
+                                                        ${scoreHTML(readStatsData(STATS_CATEGORIES.tournamentsCompleted), threshold)}
+                                                    </div>
+                                                `
+                                        }
                                         <div>
-                                            <div>Completed</div>
-                                            ${scoreHTML(readStatsData(STATS_CATEGORIES.tournamentsCompleted), threshold)}
+                                            <div>Next Tournament</div>
+                                            ${scoreHTML({
+                                                score: `
+                                                    <div style="transform: scale(0.938); display: flex; align-items: center; justify-content: center; gap: 2px">
+                                                        <span class="material-symbols-outlined" style="font-size: 1.19em; margin-inline-start: -2px">category</span>
+                                                        <span>Sat 10:30pm</span>
+                                                    </div>
+                                                `,
+                                                record: () => {
+                                                    toggleGlobalPanel("tournaments-panel");
+                                                },
+                                            })}
                                         </div>
                                     `;
                                 } else {
@@ -3916,13 +3948,12 @@
                         toggleGlobalPanel(p);
                     });
                 }
+                document.querySelector(`#${p}-button-2`)?.addEventListener("click", () => {
+                    document.body.classList.remove("showing-help");
+                    document.body.classList.remove("showing-settings");
+                    toggleGlobalPanel(p);
+                });
             }
-            document.querySelector("#global-leaderboard-button-2").addEventListener("click", () => {
-                document.body.classList.remove("showing-help");
-                document.body.classList.remove("showing-settings");
-                toggleGlobalPanel("achievements-panel");
-                // FIXME: This needs to toggle the mobile-additions-panel instead after that's implemented
-            });
             for (let p of GLOBAL_LEADERBOARD_PERIODS) {
                 document.querySelector(`#global-leaderboard-${p}-button`).addEventListener("click", () => {
                     globalLeaderboardPanelSelectedPeriod = p;
