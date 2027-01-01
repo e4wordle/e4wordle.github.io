@@ -88,6 +88,20 @@ let getLock = () => {
 
 let getDataSheet = (dev) => SpreadsheetApp.getActiveSpreadsheet().getSheetByName(dev ? "dev_data" : "data");
 
+const DAY_OVERALL_SCORE_KEY = {
+    totalXP: 0,
+    totalChallenges: 1,
+    lastPlayed: 2,
+    _length: 3,
+};
+const WEEK_OVERALL_SCORE_KEY = {
+    totalXP: 0,
+    totalChallenges: 1,
+    totalPlayTime: 2,
+    maxFlair: 3,
+    _length: 4,
+};
+
 let getLeaderboardData = (sheet) => {
     let cache = CacheService.getScriptCache();
     const VERSION = 1;
@@ -113,30 +127,35 @@ let getLeaderboardData = (sheet) => {
         let { mode, opener, items } = JSON.parse(data);
         for (let item of items) {
             let { xp, failed, playtime, score } = item;
-            let updateSoloRecord = (player, visible) => {
+            let updateSoloRecord = (player, visible, flair) => {
+                flair = flair || 0; // FIXME: Backward compatibility -- old records don't have flair
                 let record = soloRecords.get(player);
                 if (!record) {
                     record = {
                         day: {
-                            overall: { score: [0, 0, date] }, // total XP, total challenges, last played
+                            overall: { score: Array(DAY_OVERALL_SCORE_KEY._length).fill(0) },
                         },
                         week: {
-                            overall: { score: [0, 0, 0] }, // total XP, total challenges, total playtime
+                            overall: { score: Array(WEEK_OVERALL_SCORE_KEY._length).fill(0) },
                         },
                     };
+                    record.day.overall.score[DAY_OVERALL_SCORE_KEY.lastPlayed] = date;
                     soloRecords.set(player, record);
                 }
                 record.visible = visible;
-                record.week.overall.score[0] += xp;
-                ++record.week.overall.score[1];
-                record.week.overall.score[2] += playtime;
+                let weekScore = record.week.overall.score;
+                weekScore[WEEK_OVERALL_SCORE_KEY.totalXP] += xp;
+                ++weekScore[WEEK_OVERALL_SCORE_KEY.totalChallenges];
+                weekScore[WEEK_OVERALL_SCORE_KEY.totalPlayTime] += playtime;
+                weekScore[WEEK_OVERALL_SCORE_KEY.maxFlair] = Math.max(weekScore[WEEK_OVERALL_SCORE_KEY.maxFlair], flair);
                 if (!failed && compareArrays(score, record.week[mode]?.score || []) >= 0) {
                     record.week[mode] = { score: [...score, -date], opener };
                 }
                 if (date >= now - 86400000) {
-                    record.day.overall.score[0] += xp;
-                    ++record.day.overall.score[1];
-                    record.day.overall.score[2] = date;
+                    let dayScore = record.day.overall.score;
+                    dayScore[DAY_OVERALL_SCORE_KEY.totalXP] += xp;
+                    ++dayScore[DAY_OVERALL_SCORE_KEY.totalChallenges];
+                    dayScore[DAY_OVERALL_SCORE_KEY.lastPlayed] = date;
                     if (!failed && compareArrays(score, record.day[mode]?.score || []) >= 0) {
                         record.day[mode] = { score: [...score, -date], opener };
                     }
@@ -145,12 +164,12 @@ let getLeaderboardData = (sheet) => {
             let isSolo = "player" in item;
             modesSeen.set(mode, isSolo);
             if (isSolo) {
-                updateSoloRecord(item.player, item.visible);
+                updateSoloRecord(item.player, item.visible, item.flair);
                 continue;
             }
             let players = [];
-            for (let { player, visible } of item.team) {
-                updateSoloRecord(player, visible);
+            for (let { player, visible, flair } of item.team) {
+                updateSoloRecord(player, visible, flair);
                 players.push(player);
             }
             let teamKey = players.sort().join("\n");
@@ -209,8 +228,8 @@ const MOCK_POST_DATA = [
         mode: "sprint",
         opener: "",
         items: [
-            { player: "e4", visible: true, xp: 10, failed: false, playtime: 45, score: [-45, true] },
-            { player: "d4", visible: true, xp: 9, failed: false, playtime: 54, score: [-54, true] },
+            { player: "e4", flair: 1, visible: true, xp: 10, failed: false, playtime: 45, score: [-45, true] },
+            { player: "d4", flair: 0, visible: true, xp: 9, failed: false, playtime: 54, score: [-54, true] },
         ],
     },
 ][0];

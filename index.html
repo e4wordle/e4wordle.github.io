@@ -2276,7 +2276,7 @@
     });
 
     (async () => {
-        const APP_VERSION = 12;
+        const APP_VERSION = 13;
 
         let urlParams = new URLSearchParams(location.search);
         let isDev = urlParams.get("dev")?.length ? +urlParams.get("dev") !== 0 : location.href.includes("localhost") || location.href.includes("192.168") || location.href.includes(":8000");
@@ -2703,11 +2703,12 @@
             let d = readStatsData(STATS_CATEGORIES.completedTiersByCategory) || {};
             let a = (d[category] ||= []);
             if (a.includes(tier)) {
-                return;
+                return undefined;
             }
             a.push(tier);
             a.sort();
             updateStatsData(STATS_CATEGORIES.completedTiersByCategory, d);
+            let newTierIfUpdated = undefined;
             readAndUpdateStatsData(STATS_CATEGORIES.rarestCollectedBadgeByCategory, (x) => {
                 x ||= {};
                 let t0 = x[category] || 0;
@@ -2719,6 +2720,7 @@
                     // A future tier is collected. Behave as if nothing new is collected for now
                     return undefined;
                 }
+                newTierIfUpdated = t1;
                 readAndUpdateStatsData(STATS_CATEGORIES.categoriesWithRecentCollection, (y) => {
                     y ||= {};
                     y[category] = t1 - t0;
@@ -2728,6 +2730,7 @@
                 updateStartPanel();
                 return x;
             });
+            return newTierIfUpdated;
         };
         let statsRecordShown;
         let statsRecordGameIndex;
@@ -3348,7 +3351,13 @@
                     const CHALLENGE_RARITIES_REVEAL_THRESHOLD = 7;
                     let badgesRevealedInCurrentTier = Object.values(readStatsData(STATS_CATEGORIES.rarestCollectedBadgeByCategory) || {}).reduce((a, x) => a + (x >= selectedTier), 0);
                     if (badgesRevealedInCurrentTier >= ACHIEVEMENT_THRESHOLDS[ACHIEVEMENT_CATEGORIES.others][selectedTier]) {
-                        collectAchievementTier(ACHIEVEMENT_CATEGORIES.others, selectedTier);
+                        let newTier = collectAchievementTier(ACHIEVEMENT_CATEGORIES.others, selectedTier);
+                        if (newTier > currentPlayerFlair) {
+                            currentPlayerFlair = newTier;
+                            if (playerByUid.has(currentUid)) {
+                                room.send({ type: "flair-change", newTier });
+                            }
+                        }
                     }
                     let done = selectedCategoryCompletedTier >= selectedTier;
                     let { label, description } = (() => {
@@ -4262,6 +4271,7 @@
         let favoriteOpenerStatsData = readStatsData(STATS_CATEGORIES.favoriteOpener);
         let targetSet = new Set(TARGETS);
         let targetsSolvedStatsData = new Set((readStatsData(STATS_CATEGORIES.targetsSolved) || []).filter((t) => targetSet.has(t)));
+        let currentPlayerFlair = readStatsData(STATS_CATEGORIES.rarestCollectedBadgeByCategory)?.[ACHIEVEMENT_CATEGORIES.others] || 0;
         let currentEventGameRecords;
         let currentEventBirdieStreak;
         let currentEventEagleStreak;
@@ -6768,6 +6778,7 @@
                     player: currentPlayer,
                     withdraw: settings.withdrawFromGlobalLeaderboard,
                     eventId: currentEvent.id + (currentEvent.mode === "circuit" && currentGameIndex),
+                    flair: currentPlayerFlair,
                     leaderboard:
                         currentScore && playerLeaderboardData.has(currentPlayer)
                             ? {
@@ -7184,6 +7195,7 @@
         let responseTimeoutHandle;
         let ignoredUids = new Set();
         let uidByPlayer = new Map();
+        let playerFlairs = new Map();
         const POST_WELCOME_DELAY = 4000;
         const MIN_ARENA_BETWEEN_DUEL_TIME = 4000; // To ensure players always get a break (and time to read the results panel) before their next duel
         const ARENA_PAIRING_STOP_TIME = isDev ? 10000 : 30000;
@@ -7300,6 +7312,7 @@
                 waitingForEnterResponse = false;
                 ignoredUids = new Set();
                 uidByPlayer = new Map();
+                playerFlairs = new Map();
                 playersAcknowledgedEventStart = new Map();
                 playersGuessedInCurrentEvent = new Set();
                 playersWithdrawnFromGlobalLeaderboard = new Set();
@@ -7557,7 +7570,7 @@
                 }
                 representIfOldest();
             });
-            room.on("enter", ({ uid, date, player, withdraw, eventId, leaderboard }) => {
+            room.on("enter", ({ uid, date, player, withdraw, eventId, leaderboard, flair }) => {
                 if (ignoredUids.has(uid)) {
                     return;
                 }
@@ -7591,6 +7604,7 @@
                 }
                 playerByUid.set(uid, player);
                 uidByPlayer.set(player, uid);
+                playerFlairs.set(player, flair || 0);
                 playersOrderedByEntrance.push(player);
                 playersAcknowledgedEventStart.set(player, Date.now());
                 if (withdraw) {
@@ -7948,6 +7962,7 @@
                         player: currentPlayer,
                         withdraw: settings.withdrawFromGlobalLeaderboard,
                         eventId,
+                        flair: currentPlayerFlair,
                     });
                 }
                 updateBanner({ forEventStart: true });
@@ -8344,10 +8359,12 @@
                                 currentPlayerXP = xp;
                             }
                             if (currentEvent.mode === "duo") {
-                                item.team = players.map((p) => ({ player: p, visible: !playersWithdrawnFromGlobalLeaderboard.has(p) }));
+                                item.team = players.map((p) => ({ player: p, flair: playerFlairs.get(p), visible: !playersWithdrawnFromGlobalLeaderboard.has(p) }));
                             } else {
-                                item.player = players[0];
-                                item.visible = !playersWithdrawnFromGlobalLeaderboard.has(players[0]);
+                                let p = players[0];
+                                item.player = p;
+                                item.flair = playerFlairs.get(p);
+                                item.visible = !playersWithdrawnFromGlobalLeaderboard.has(p);
                             }
                             if (players.some((p) => playersGuessedInCurrentEvent.has(p))) {
                                 globalLeaderboardUpdateBody.items.push(item);
@@ -8481,6 +8498,15 @@
                 document.body.classList.add("tournament-themed");
                 showCurrentEventAsTournament();
                 updateStartPanel();
+            });
+            room.on("flair-change", ({ uid, flair }) => {
+                if (ignoredUids.has(uid)) {
+                    return;
+                }
+                let player = playerByUid.get(uid);
+                if (player) {
+                    playerFlairs.set(player, flair);
+                }
             });
             room._closeHandler = () => {
                 let shouldAutoEnter = waitingToEnter || playerByUid.has(currentUid);
@@ -9511,12 +9537,5 @@
             console.assert(false, candidateTargets, candidateGuesses, b);
             return "JAZZY";
         };
-        (() => {
-            return;
-            updateStatsData(STATS_CATEGORIES.categoriesWithRecentCollection, {
-                [ACHIEVEMENT_CATEGORIES.wordleStreak]: 1,
-            });
-            updateStartPanel();
-        })();
     })();
 </script>
